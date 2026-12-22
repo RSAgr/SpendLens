@@ -47,3 +47,9 @@ The API will require a shared durable rate limit per hashed IP, capped input byt
 ## Scale plan
 
 At 10,000 reports/day: keep calculations local/pure, cache price snapshots, use indexed report lookups, avoid unnecessary AI calls, move email to a queue with idempotency, and keep budget/rate-limit state atomic across instances. Track intake failure, report completion and latency without collecting raw descriptions in analytics.
+
+## Day 2 implementation
+
+The static editor uses native form controls, TypeScript modules and browser localStorage. Node 24 strips types for the prototype build. No framework or hosting choice has been finalised. Serving only out/ keeps the browser preview separate from future server credentials. Drafts may contain sensitive labels, so clear them on shared machines. No email is collected yet.
+
+The editor limits inputs to 64,000 and outputs to 8,192 tokens to stay in the short-text pricing bands. These are app limits. An unmet quality floor with no affordable alternative currently produces a validation message. The next report iteration should still show the baseline. Review the exploratory 30% route before treating it as an equivalent-quality recommendation.

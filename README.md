@@ -2,17 +2,21 @@
 
 SpendLens is a free workload-cost estimator for engineers paying for LLM APIs. It is designed to expose concrete pricing levers without claiming that a cheaper model is a quality-equivalent substitute.
 
-**Status: Day 1 prototype.** The tested domain engine and validation boundary are implemented; the UI, live provider catalog, actual LLM integration, database, email and deployment are not yet implemented. Test fixtures use deliberately synthetic rates and are never intended for the live calculator.
+**Day 2 preview.** Enter up to ten tasks, compare estimated costs and restore the draft on reload. See [prices](PRICING_SOURCES.md) and [provisional tiers](MODEL_TIERS.md). Live AI intake, lead storage, email, public reports and deployment are still pending.
 
 ## Quick start
 
-Node.js 24 or later:
+With Node 24 and Python 3, run the following from the project root.
 
 ```sh
+npm ci
+npm run typecheck
 npm test
+npm run build
+python -m http.server 8080 --bind 127.0.0.1 --directory out
 ```
 
-This runs the engine and intake schema test suite using Node's built-in TypeScript stripping, without network access or dependencies. Once connected to the package registry, run `npm install` and `npm run typecheck` as well.
+Open http://127.0.0.1:8080. The build and unit tests also work offline without npm ci when Node 24 is already installed. No keys are used in the preview.
 
 ## Decisions in progress
 

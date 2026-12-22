@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpendLens · LLM cost calculator</title><link rel="stylesheet" href="style.css"></head>
+<body><header><strong><i aria-hidden="true">◩</i> SpendLens</strong><small>Meterline &nbsp; / &nbsp; USD</small></header>
+<main><h1>Where can you cut LLM costs?</h1>
+<p>Compare models, caching and batch pricing for each task. No API key needed.</p>
+<form><div id="lines"></div><div class="actions"><button id="add" type="button">＋ Add workload</button><button type="submit">Compare costs →</button></div></form>
+<p id="status" role="status"></p>
+<section id="report" tabindex="-1" hidden></section>
+<details><summary>How estimates work</summary><p>Rates checked 22 December 2026. Standard text rates, including peak rates for DeepSeek. Up to 64,000 input and 8,192 output tokens per request. Include billed reasoning tokens in output.</p>
+<p>We compare full replacements and a pilot routing 30% of easier requests to a smaller model, then apply eligible caching and batch rates. The pilot can use a lower tier for easy requests. Frontier workloads stay on frontier models. We assume an 80% hit rate on eligible prefixes and at least one cold write. Actual hit rates vary.</p>
+<p>Quality tiers are estimates based on provider descriptions. Test representative examples before switching. The optional 20% Meterline commitment is hypothetical. Inputs stay in this browser.</p></details>
+<button type="button" id="reset">Clear saved workloads</button>
+</main><script type="module" src="editor.js"></script></body></html>

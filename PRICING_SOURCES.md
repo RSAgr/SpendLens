@@ -1,32 +1,69 @@
-# Pricing sources (research notes; not yet used by the engine)
+# Text pricing · checked 2026-12-22
 
-Checked 2026-12-21, USD per 1M tokens. These initial observations will be verified again and expanded into the versioned production catalog before submission. The current code has no live prices.
+USD per million tokens. Batch columns show input / output. A dash means no discount credited. Write includes normal input on misses. Standard text only, within the current editor limits.
 
 ## OpenAI
-- GPT-6.3 Astra: short-context standard input $8, output $40, cached input $0.40, 30-minute write $10. Long-context pricing above 272,000 input tokens: $16/$60, cached $0.80, write $20.
-- GPT-6.2 Sol: short input $2, output $10, cache read $0.10, write $2.50; long input $4, output $15, read $0.20, write $5.
-- GPT-6.1 Terra: short input $1, output $5, cache read $0.05, write $1.25; long input $2, output $7.50, read $0.10, write $2.50.
-- GPT-6 Luna: short input $0.10, output $0.50, cache read $0.01, write $0.125; long input $0.20, output $0.75, read $0.02, write $0.25.
-- Official source: https://developers.openai.com/api/docs/pricing — checked 2026-12-21.
-- TODO: confirm exact model limits, availability and batch/cache pricing combinations.
+
+[Pricing](https://developers.openai.com/api/docs/pricing) · [Caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Batch](https://developers.openai.com/api/docs/pricing) · checked 2026-12-22
+
+| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
+|---|---:|---:|---:|---:|---:|---|---|
+| GPT-6.3 Astra | 8 | 40 | 10 | 0.4 | 1024 | 4 / 20 | [rates](https://developers.openai.com/api/docs/pricing) |
+| GPT-6.2 Sol | 2 | 10 | 2.5 | 0.1 | 1024 | 1 / 5 | [rates](https://developers.openai.com/api/docs/pricing) |
+| GPT-6.1 Terra | 1 | 5 | 1.25 | 0.05 | 1024 | 0.5 / 2.5 | [rates](https://developers.openai.com/api/docs/pricing) |
+| GPT-6 Luna | 0.1 | 0.5 | 0.125 | 0.01 | 1024 | 0.05 / 0.25 | [rates](https://developers.openai.com/api/docs/pricing) |
 
 ## Anthropic
-- Claude Opus 5.5: $4/$20 standard, $5 5-minute cache write, $0.20 cache read; batch $2/$10.
-- Claude Sonnet 5.5: $2/$10 standard, $2.50 5-minute write, $0.10 read; batch $1/$5.
-- Claude Haiku 5.5: up to 100k input tokens, $0.10/$0.50, $0.125 5-minute write, $0.01 read; batch $0.05/$0.25. Above 100k: $0.50/$2.50, $0.625 write, $0.05 read; batch $0.25/$1.25.
-- Official source: https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-21.
-- TODO: include Fable as a possible highest-tier model, verify minimum cache prefixes and model-specific context limits.
 
-## DeepSeek
-- DeepSeek V4.1 Flash 1214: peak miss input $0.30, output $1.20, hit input $0.006; off-peak $0.15/$0.60, hit $0.003.
-- DeepSeek V4 Pro 0813: peak miss input $1.32, output $3.96, hit input $0.044; off-peak $0.66/$1.98, hit $0.022.
-- Official source: https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-21.
-- Direct API has two published models, not three; legacy aliases are not distinct models. Document the exception or source a distinct hosted DeepSeek model with correct hosting-provider attribution. Peak rate is a conservative default without traffic timing.
+[Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Batch](https://platform.claude.com/docs/en/about-claude/pricing) · checked 2026-12-22
 
-## Remaining catalog research
-- Google: https://ai.google.dev/gemini-api/docs/pricing (redirects to https://aistudio.google.com/docs/pricing)
-- Mistral: https://docs.mistral.ai/models (model-specific cards)
-- Together AI hosted open-weight: https://www.together.ai/pricing and https://docs.together.ai/docs/serverless/models
-- Groq alternative: https://console.groq.com/docs/models
+| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
+|---|---:|---:|---:|---:|---:|---|---|
+| Claude Fable 5.2 | 8 | 40 | 10 | 0.2 | 512 | 4 / 20 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Claude Opus 5.6 | 4 | 20 | 5 | 0.2 | 512 | 2 / 10 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Claude Sonnet 5.6 | 2 | 10 | 2.5 | 0.1 | 512 | 1 / 5 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Claude Haiku 5.5 | 0.1 | 0.5 | 0.125 | 0.01 | 512 | 0.05 / 0.25 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
 
-All four source families inspected 2026-12-21; exact model entries and cache/batch condition checks pending.
+## Google
+
+[Pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Caching](https://ai.google.dev/gemini-api/docs/caching) · [Batch](https://ai.google.dev/gemini-api/docs/pricing) · checked 2026-12-22
+
+| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
+|---|---:|---:|---:|---:|---:|---|---|
+| Gemini Carbon | 4 | 20 | 4 | 0.2 | 4096 | 2 / 10 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
+| Gemini Neon | 3 | 15 | 3 | 0.15 | 4096 | 1.5 / 7.5 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
+| Gemini Hydrogen | 1.5 | 7.5 | 1.5 | 0.075 | 4096 | 0.75 / 3.75 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
+| Gemini 3.5 Flash-Lite | 0.3 | 2.5 | - | - | - | 0.15 / 1.25 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
+
+## Mistral
+
+[Pricing](https://docs.mistral.ai/models) · [Caching](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) · [Batch](https://docs.mistral.ai/inference/batch-processing) · checked 2026-12-22
+
+| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
+|---|---:|---:|---:|---:|---:|---|---|
+| Mistral Large 4 | 0.7 | 2.1 | 0.7 | 0.07 | 64 | 0.35 / 1.05 | [rates](https://docs.mistral.ai/models/mistral-large-4-0) |
+| Mistral Small 4 | 0.15 | 0.6 | - | - | - | 0.075 / 0.3 | [rates](https://docs.mistral.ai/models/mistral-small-4-0-26-03) |
+| Ministral 3 · 3B | 0.1 | 0.1 | - | - | - | 0.05 / 0.05 | [rates](https://docs.mistral.ai/models/ministral-3-3b-25-12) |
+
+## DeepSeek · peak
+
+[Pricing](https://api-docs.deepseek.com/quick_start/pricing/) · [Caching](https://api-docs.deepseek.com/guides/kv_cache/) · [Batch](https://api-docs.deepseek.com/quick_start/pricing/) · checked 2026-12-22
+
+| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
+|---|---:|---:|---:|---:|---:|---|---|
+| DeepSeek V4 Pro | 1.32 | 3.96 | 1.32 | 0.044 | 64 | - | [rates](https://api-docs.deepseek.com/quick_start/pricing/) |
+| DeepSeek V4.1 Flash | 0.3 | 1.2 | 0.3 | 0.006 | 64 | - | [rates](https://api-docs.deepseek.com/quick_start/pricing/) |
+
+## Groq
+
+[Pricing](https://console.groq.com/docs/models) · [Caching](https://console.groq.com/docs/prompt-caching) · [Batch](https://console.groq.com/docs/batch) · checked 2026-12-22
+
+| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
+|---|---:|---:|---:|---:|---:|---|---|
+| GPT OSS 120B | 0.33 | 0.71 | 0.33 | 0.165 | 1024 | 0.165 / 0.355 | [rates](https://console.groq.com/docs/models) |
+| Qwen3.8 27B · preview | 0.8 | 4 | - | - | - | - | [rates](https://console.groq.com/docs/models) |
+| GPT OSS 20B | 0.17 | 0.36 | 0.17 | 0.085 | 1024 | 0.085 / 0.18 | [rates](https://console.groq.com/docs/models) |
+
+## Boundaries
+
+OpenAI uses 30-minute writes and Claude uses five-minute writes. Gemini 4 uses implicit caching under December terms. Recheck before 12 January 2027. No explicit storage model for Flash-Lite. Mistral Small and Ministral receive no cache savings pending model-specific confirmation. Large uses a 64-token minimum with approximate block rounding. Groq and DeepSeek prefix thresholds are modelling assumptions. Groq batch and cache cannot stack. Qwen is preview only. DeepSeek publishes two distinct direct models, so no invented middle alias. Peak is a stress scenario. Off-peak costs are half the displayed DeepSeek rates and may change the recommendation.
