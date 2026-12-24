@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "lint": "biome lint src tests server scripts build.mjs",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.ts"
   },
   "keywords": [],
   "author": "",
@@ -16,7 +18,11 @@
     "node": ">=24"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.11",
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "sharp": "0.34.5"
   }
 }

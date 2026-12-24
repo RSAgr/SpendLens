@@ -80,28 +80,28 @@ export function optimizeLine(line: WorkloadLine, catalog: readonly Model[]): Lin
   const compatible = catalog.filter(model => fits(model, line) && model.tiers[line.task] >= required);
   const keep = evaluate(line, 'keep', [{ model: current, share: 1 }]);
   const candidates = compatible.map(model => evaluate(line, model.id === current.id ? 'keep' : 'replace', [{ model, share: 1 }]));
-  // Retain current model for difficult traffic; easier traffic may use a small model.
-  // Routing never violates a strict frontier requirement. For other requirements,
-  // the easy subset is a pilot hypothesis, not a guarantee of equivalent quality.
+  // A pilot is a competing plan. Never silently relax the task's quality floor.
   if (line.requirement !== 'frontier' && current.tiers[line.task] >= required) {
     const share = ASSUMPTIONS.easyRequestShare;
-    const easyMinimum = line.requirement === 'good-enough' ? 1 : required;
     for (const model of catalog.filter(model => model.size === 'small' && model.id !== current.id &&
-        fits(model, line) && model.tiers[line.task] >= easyMinimum)) {
+        fits(model, line) && model.tiers[line.task] >= required)) {
       candidates.push(evaluate(line, 'route', [{ model: current, share: 1 - share }, { model, share }]));
     }
   }
   // A cheaper after-levers scenario is not permitted to make the model-change step more expensive.
   const eligible = candidates.filter(candidate => candidate.list <= keep.list);
   if (current.tiers[line.task] >= required) eligible.unshift(keep);
-  if (eligible.length === 0) throw new Error('No supported option meets the quality requirement at or below current list cost');
+  const qualityUnmet = eligible.length === 0;
+  if (qualityUnmet) eligible.push({...keep, cached: keep.list, batched: keep.list});
+  const pilot = eligible.filter(c => c.strategy === 'route' && c.list < keep.list)
+    .sort((a,b) => a.list - b.list)[0];
   const best = eligible.reduce((winner, candidate) => candidate.batched < winner.batched ? candidate : winner);
   const savings: Savings = {
     downgrade: best.strategy === 'replace' ? keep.list - best.list : 0,
     routing: best.strategy === 'route' ? keep.list - best.list : 0,
     cache: best.list - best.cached,
     batch: best.cached - best.batched,
-    commitment: best.batched * ASSUMPTIONS.commitmentDiscount,
+    commitment: qualityUnmet ? 0 : best.batched * ASSUMPTIONS.commitmentDiscount,
   };
   const options: Option[] = compatible.map(model => {
     const cost = segmentCost(line, model, line.requests);
@@ -113,7 +113,10 @@ export function optimizeLine(line: WorkloadLine, catalog: readonly Model[]): Lin
     allocations: best.allocations.map(({ model, share }) => ({ modelId: model.id, share })),
     current: keep.list, beforeCommitment: best.batched, optimized: best.batched - savings.commitment,
     savings, alternatives: options,
-    reason: best.strategy === 'route'
+    qualityUnmet,
+    routingPilot: pilot && {modelId:pilot.allocations[1]!.model.id, monthlySavings:keep.list-pilot.list},
+    reason: qualityUnmet ? 'No affordable option clears this quality floor. Showing the baseline only. Revisit the budget or quality requirement.'
+      : best.strategy === 'route'
       ? 'Pilot 30% easy traffic on a small model; retain the current model for harder requests.'
       : best.strategy === 'replace'
         ? 'Estimated lowest eligible cost after caching and batch, subject to workload-specific evaluation.'

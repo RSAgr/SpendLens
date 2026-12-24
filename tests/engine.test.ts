@@ -41,12 +41,20 @@ test('stacking uses marginal batch saving after cache, not baseline discount', (
   near(report.optimized, 624);
   near(Object.values(report.savings).reduce((a, b) => a + b, 0), report.current - report.optimized);
 });
-test('routing is an alternative, not an additional full downgrade', () => {
-  const report = optimizeLine({ ...workload, task: 'chat' }, catalog);
-  assert.equal(report.strategy, 'route');
-  near(report.savings.downgrade, 0);
-  near(report.savings.routing, 378);
-  near(report.beforeCommitment, 1022);
+test('routing never lowers the required tier and is separate from a replacement', () => {
+  const constrained = optimizeLine({ ...workload, task: 'chat' }, catalog);
+  assert.equal(constrained.strategy, 'keep');
+  assert.equal(constrained.routingPilot, undefined);
+  const report = optimizeLine(workload, catalog);
+  assert.equal(report.strategy, 'replace');
+  near(report.savings.routing, 0);
+  near(report.routingPilot!.monthlySavings, 378);
+});
+test('no affordable frontier option keeps baseline without inventing a discount', () => {
+  const r = optimizeLine({...workload, modelId: small.id, requirement:'frontier'},catalog);
+  assert.ok(r.qualityUnmet);
+  near(r.optimized, r.current);
+  near(r.savings.commitment,0);
 });
 test('context constraints exclude incompatible replacement', () => {
   const report = optimizeLine({ ...workload, inputTokens: 11_000 }, catalog);

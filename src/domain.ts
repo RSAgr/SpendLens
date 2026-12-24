@@ -75,5 +75,6 @@ export interface LineReport {
   savings: Savings;
   alternatives: Option[];
   reason: string;
+  routingPilot?: { modelId: string; monthlySavings: number };
+  qualityUnmet: boolean;
 }
-

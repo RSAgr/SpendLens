@@ -11,3 +11,17 @@
 **Learned:** Groq disallows stacking cache and batch. DeepSeek lists two direct models. Actual spend depends on request time and prefix reuse.
 **Stuck on:** The Windows working tree was unavailable. Tier accuracy, third DeepSeek option and three genuine interviews remain open.
 **Tomorrow:** Review the editor, discuss routing eligibility and scenario assumptions, then build results visualisations and server-only intake with spend protection.
+
+## Day 3 — 2026-12-23
+**Hours worked:** 0
+**Shipped today:** Day off for online assessments. Recorded retrospectively on December 24.
+**Learned:** No project work.
+**Stuck on:** Day 2 still pending local integration.
+**Tomorrow:** Verify and integrate the original bundle, then continue the workload flow.
+
+## Day 4 — 2026-12-24
+**Hours worked:** 0.3 (approximate elapsed AI-assisted session, not a claim about independent candidate hours)
+**Shipped today:** Recovered the original December 22 commit by fast-forward. Added editable Gemini intake, a savings chart, quality-aware comparisons, local report links and preview images, private lead storage, a Resend integration and CI configuration. All 28 tests passed locally. Checked manual fallback and mobile sharing in a browser. Prepared interview questions. No formal interviews recorded.
+**Learned:** A “good enough” task could route easy calls below its chosen tier. The pilot now respects the same floor, and the report keeps an unselected routing alternative separate. An unaffordable quality target shows the baseline.
+**Stuck on:** Provider calls used simulated responses. Live Gemini, email delivery, deployment, remote CI, pricing review and three real interviews remain outstanding.
+**Tomorrow:** Audit rates, tiers and calculation edge cases. Review interview evidence and verify integrations when credentials are configured.

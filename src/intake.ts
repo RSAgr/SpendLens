@@ -3,7 +3,7 @@ import type { Requirement, Task, WorkloadLine } from './domain.ts';
 
 export const MAX_INTAKE_CHARACTERS = 4000;
 export const MAX_LINES = 10;
-const FIELDS = ['label', 'modelId', 'requests', 'inputTokens', 'outputTokens', 'task',
+export const FIELDS = ['label', 'modelId', 'requests', 'inputTokens', 'outputTokens', 'task',
   'requirement', 'repeatedPrefixShare', 'batchableShare'] as const;
 export type IntakeField = (typeof FIELDS)[number];
 export interface ExtractedLine {
@@ -43,4 +43,3 @@ export function validateIntake(value: unknown, knownModels: readonly string[]): 
     };
   });
 }
-

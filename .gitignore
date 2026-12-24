@@ -5,4 +5,8 @@ coverage/
 .env*
 !.env.example
 *.tsbuildinfo
-
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.bundle

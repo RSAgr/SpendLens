@@ -13,3 +13,7 @@ Next: run the TypeScript compiler and lint once dependencies can be installed; a
 Run npm test for all 20 tests. tests/catalog.test.ts covers ID uniqueness and source-table consistency, savings reconciliation across model-task pairs, DeepSeek versus Groq batch policy and the Gemini Carbon prefix boundary. Run npm run typecheck after npm ci. Run npm run build before opening the browser preview.
 
 Chromium smoke checks at 390px and 1280px covered the $300 sample baseline, adding a second workload, provider change, saving and reloading values, rendering literal markup safely, removing a workload, rejecting 101% and checking for horizontal overflow. These are local checks, not Lighthouse scores.
+
+## December 24
+
+Run `npm test` on Node 24 after `npm ci --ignore-scripts`. All 28 tests run without external services. The engine suite now checks the routing quality floor and an unmet frontier target. The seven cases in `tests/server.test.ts` cover structured extraction, disabled and failed intake, concurrent global reservations, UTC rollover, per-IP limits, public report privacy with PNG generation and simulated email acceptance, and rejected email. Provider tests use injected responses. Local browser checks covered the restored draft, disabled intake, the $300 baseline, chart, link creation and a 390px shared page. Hosted CI, live provider calls and mobile Lighthouse remain unverified.

@@ -4,11 +4,17 @@
 <body><header><strong><i aria-hidden="true">◩</i> SpendLens</strong><small>Meterline &nbsp; / &nbsp; USD</small></header>
 <main><h1>Where can you cut LLM costs?</h1>
 <p>Compare models, caching and batch pricing for each task. No API key needed.</p>
+<div class="intake">
+<label for="description">Describe your workload <small>Optional · Gemini</small></label>
+<textarea id="description" maxlength="4000" rows="3" placeholder="We classify 40,000 support tickets each month with GPT-6.2 Sol. Half can wait until tomorrow."></textarea>
+<div class="row"><small>Only this description goes to Gemini. Leave out secrets and customer data.</small>
+<button type="button" id="extract">Fill for review →</button></div>
+<p id="notice" role="status"></p></div>
 <form><div id="lines"></div><div class="actions"><button id="add" type="button">＋ Add workload</button><button type="submit">Compare costs →</button></div></form>
 <p id="status" role="status"></p>
 <section id="report" tabindex="-1" hidden></section>
 <details><summary>How estimates work</summary><p>Rates checked 22 December 2026. Standard text rates, including peak rates for DeepSeek. Up to 64,000 input and 8,192 output tokens per request. Include billed reasoning tokens in output.</p>
-<p>We compare full replacements and a pilot routing 30% of easier requests to a smaller model, then apply eligible caching and batch rates. The pilot can use a lower tier for easy requests. Frontier workloads stay on frontier models. We assume an 80% hit rate on eligible prefixes and at least one cold write. Actual hit rates vary.</p>
-<p>Quality tiers are estimates based on provider descriptions. Test representative examples before switching. The optional 20% Meterline commitment is hypothetical. Inputs stay in this browser.</p></details>
+<p>We compare full replacements and a pilot routing 30% of requests to a smaller model, then apply eligible caching and batch rates. The pilot respects the quality floor. We model a minority of traffic (30%) as easy until you can measure that share. Frontier workloads stay on frontier models. We assume an 80% hit rate on eligible prefixes and at least one cold write. Actual hit rates vary.</p>
+<p>Quality tiers are estimates based on provider descriptions. Test representative examples before switching. The optional 20% Meterline commitment is hypothetical. Manual drafts stay in this browser until you publish or email a report.</p></details>
 <button type="button" id="reset">Clear saved workloads</button>
 </main><script type="module" src="editor.js"></script></body></html>
