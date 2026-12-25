@@ -82,3 +82,27 @@ test('bad input is rejected instead of silently generating a bill', () => {
   assert.throws(() => optimizeLine({ ...workload, batchableShare: 1.01 }, catalog));
   assert.throws(() => optimizeLine({ ...workload, requests: -1 }, catalog));
 });
+test('nonstacking leaves one cold realtime call when half of two requests are batched', () => {
+  const model = { ...flagship, standard: { ...flagship.standard,
+    batch: { input: 5, output: 10, stackWithCache: false } } };
+  const line = { ...workload, repeatedPrefixShare: 0.5, batchableShare: 0.5 };
+  const segment = segmentCost(line, model, 2);
+  near(segment.cached, 0.028);
+  near(segment.batched, 0.021);
+});
+test('keep all traffic cached when batching would cost more', () => {
+  const model = { ...flagship, standard: { ...flagship.standard,
+    batch: { input: 5, output: 10, stackWithCache: false } } };
+  const segment = segmentCost({ ...workload, outputTokens: 0, repeatedPrefixShare: 1, batchableShare: 1 }, model, 100);
+  near(segment.batched, 0.28);
+  near(segment.cached, segment.batched);
+});
+test('skip caching when cold writes and storage exceed read savings', () => {
+  const cache = { ...flagship.standard.cache!, storagePerMillionTokenHour: 10, storageHoursPerWrite: 1 };
+  const model = { ...flagship, standard: { ...flagship.standard, cache } };
+  const segment = segmentCost({ ...workload, repeatedPrefixShare: 1 }, model, 2);
+  near(segment.cached, segment.list);
+});
+test('empty workload cannot produce a zero-dollar report', () => {
+  assert.throws(() => optimizeWorkload([], catalog), /at least one workload/);
+});

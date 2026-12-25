@@ -35,32 +35,34 @@ function monthlyPrice(line: WorkloadLine, price: Pick<TokenPricing, 'input' | 'o
 export function segmentCost(line: WorkloadLine, model: Model, requests: number) {
   const price = pricingFor(model, line.inputTokens);
   const list = monthlyPrice(line, price, requests);
-  const prefix = Math.floor(line.inputTokens * line.repeatedPrefixShare);
   const cache = price.cache;
-  let cached = list;
-  let cacheRatio = 1;
-  if (cache && prefix > 0 && prefix >= cache.minPrefixTokens && requests > 1) {
-    // At least one cold write, and only 80% of repeated prefixes assumed to hit.
-    const hits = Math.min(requests * ASSUMPTIONS.cacheHitRate, requests - 1);
-    const writes = requests - hits;
-    const sharedCost = prefix * (hits * cache.read + writes * cache.write) / MILLION;
-    const storage = prefix * writes * (cache.storagePerMillionTokenHour ?? 0) *
-      (cache.storageHoursPerWrite ?? 0) / MILLION;
-    const rest = requests * ((line.inputTokens - prefix) * price.input + line.outputTokens * price.output) / MILLION;
-    cached = Math.min(list, sharedCost + storage + rest);
-    cacheRatio = list === 0 ? 1 : cached / list;
+  const block = cache?.blockTokens ?? 1;
+  const blocks = line.inputTokens * line.repeatedPrefixShare / block;
+  // Allow for binary representation of exact percentage boundaries (e.g. 29%).
+  const prefix = Math.floor(blocks + Number.EPSILON * blocks) * block;
+  function cacheSaving(count: number) {
+    if (!cache || prefix < cache.minPrefixTokens || count <= 1) return 0;
+    const hits = Math.min(count * ASSUMPTIONS.cacheHitRate, count - 1);
+    const writes = count - hits;
+    const storage = (cache.storagePerMillionTokenHour ?? 0) * (cache.storageHoursPerWrite ?? 0);
+    const saving = hits * (price.input - cache.read) + writes * (price.input - cache.write - storage);
+    return Math.max(0, prefix * saving / MILLION);
   }
-  let batched = cached;
-  if (price.batch && line.batchableShare > 0) {
-    const batchList = monthlyPrice(line, price.batch, requests);
-    const eligibleCost = price.batch.stackWithCache
-      // Only catalog entries with proportional cache and batch rates may opt into stacking.
-      ? batchList * cacheRatio
-      // For non-stacking providers choose the cheaper of cached realtime and uncached batch.
-      : Math.min(batchList, cached);
-    batched = (1 - line.batchableShare) * cached + line.batchableShare * Math.min(cached, eligibleCost);
+  const cached = list - cacheSaving(requests);
+  const batch = price.batch;
+  const share = line.batchableShare;
+  if (!batch || share === 0) return { list, cached, batched: cached };
+  const batchList = monthlyPrice(line, batch, requests);
+  if (batch.stackWithCache) {
+    // Stacking requires proportional rates for reads, writes, input and output.
+    const discount = list > 0 ? Math.max(0, 1 - batchList / list) : 0;
+    return { list, cached, batched: cached * (1 - share * discount) };
   }
-  return { list, cached, batched };
+  // Cache only the remaining realtime traffic, including its first cold write.
+  // Compare the disjoint plan to keeping the entire segment in realtime.
+  const realtimeOnly = list - cacheSaving(requests * (1 - share));
+  const batched = realtimeOnly - share * (list - batchList);
+  return batched < cached ? { list, cached: realtimeOnly, batched } : { list, cached, batched: cached };
 }
 
 type Allocation = { model: Model; share: number };
@@ -125,6 +127,7 @@ export function optimizeLine(line: WorkloadLine, catalog: readonly Model[]): Lin
 }
 
 export function optimizeWorkload(lines: readonly WorkloadLine[], catalog: readonly Model[]) {
+  if (!lines.length) throw new Error('Add at least one workload');
   const reports = lines.map(line => optimizeLine(line, catalog));
   const total = (key: 'current' | 'optimized' | 'beforeCommitment') => reports.reduce((sum, report) => sum + report[key], 0);
   const current = total('current');

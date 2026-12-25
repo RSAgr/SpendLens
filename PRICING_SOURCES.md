@@ -1,10 +1,10 @@
-# Text pricing · checked 2026-12-22
+# Text pricing · checked 2026-12-25
 
 USD per million tokens. Batch columns show input / output. A dash means no discount credited. Write includes normal input on misses. Standard text only, within the current editor limits.
 
 ## OpenAI
 
-[Pricing](https://developers.openai.com/api/docs/pricing) · [Caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Batch](https://developers.openai.com/api/docs/pricing) · checked 2026-12-22
+[Pricing](https://developers.openai.com/api/docs/pricing) · [Caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Batch](https://developers.openai.com/api/docs/pricing) · checked 2026-12-25
 
 | Model | Input | Output | Write | Read | Min prefix | Batch | Source |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -15,7 +15,7 @@ USD per million tokens. Batch columns show input / output. A dash means no disco
 
 ## Anthropic
 
-[Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Batch](https://platform.claude.com/docs/en/about-claude/pricing) · checked 2026-12-22
+[Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Batch](https://platform.claude.com/docs/en/about-claude/pricing) · checked 2026-12-25
 
 | Model | Input | Output | Write | Read | Min prefix | Batch | Source |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -26,7 +26,7 @@ USD per million tokens. Batch columns show input / output. A dash means no disco
 
 ## Google
 
-[Pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Caching](https://ai.google.dev/gemini-api/docs/caching) · [Batch](https://ai.google.dev/gemini-api/docs/pricing) · checked 2026-12-22
+[Pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Caching](https://ai.google.dev/gemini-api/docs/caching) · [Batch](https://ai.google.dev/gemini-api/docs/pricing) · checked 2026-12-25
 
 | Model | Input | Output | Write | Read | Min prefix | Batch | Source |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -37,7 +37,7 @@ USD per million tokens. Batch columns show input / output. A dash means no disco
 
 ## Mistral
 
-[Pricing](https://docs.mistral.ai/models) · [Caching](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) · [Batch](https://docs.mistral.ai/inference/batch-processing) · checked 2026-12-22
+[Pricing](https://docs.mistral.ai/models) · [Caching](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) · [Batch](https://docs.mistral.ai/inference/batch-processing) · checked 2026-12-25
 
 | Model | Input | Output | Write | Read | Min prefix | Batch | Source |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -47,7 +47,7 @@ USD per million tokens. Batch columns show input / output. A dash means no disco
 
 ## DeepSeek · peak
 
-[Pricing](https://api-docs.deepseek.com/quick_start/pricing/) · [Caching](https://api-docs.deepseek.com/guides/kv_cache/) · [Batch](https://api-docs.deepseek.com/quick_start/pricing/) · checked 2026-12-22
+[Pricing](https://api-docs.deepseek.com/quick_start/pricing/) · [Caching](https://api-docs.deepseek.com/guides/kv_cache/) · [Batch](https://api-docs.deepseek.com/quick_start/pricing/) · checked 2026-12-25
 
 | Model | Input | Output | Write | Read | Min prefix | Batch | Source |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -56,7 +56,7 @@ USD per million tokens. Batch columns show input / output. A dash means no disco
 
 ## Groq
 
-[Pricing](https://console.groq.com/docs/models) · [Caching](https://console.groq.com/docs/prompt-caching) · [Batch](https://console.groq.com/docs/batch) · checked 2026-12-22
+[Pricing](https://console.groq.com/docs/models) · [Caching](https://console.groq.com/docs/prompt-caching) · [Batch](https://console.groq.com/docs/batch) · checked 2026-12-25
 
 | Model | Input | Output | Write | Read | Min prefix | Batch | Source |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -66,4 +66,7 @@ USD per million tokens. Batch columns show input / output. A dash means no disco
 
 ## Boundaries
 
-OpenAI uses 30-minute writes and Claude uses five-minute writes. Gemini 4 uses implicit caching under December terms. Recheck before 12 January 2027. No explicit storage model for Flash-Lite. Mistral Small and Ministral receive no cache savings pending model-specific confirmation. Large uses a 64-token minimum with approximate block rounding. Groq and DeepSeek prefix thresholds are modelling assumptions. Groq batch and cache cannot stack. Qwen is preview only. DeepSeek publishes two distinct direct models, so no invented middle alias. Peak is a stress scenario. Off-peak costs are half the displayed DeepSeek rates and may change the recommendation.
+- OpenAI uses 30-minute writes and Claude uses five-minute writes. Gemini 4 uses implicit caching under December terms. Recheck before 12 January 2027. Flash-Lite explicit cache pricing needs a storage duration, so this estimate omits it.
+- Mistral Large credits only complete 64-token blocks. Small and Ministral receive no cache savings pending model-specific confirmation. We conservatively keep Mistral batch traffic separate from cached traffic.
+- Groq and DeepSeek prefix thresholds are modelling assumptions. DeepSeek requires an exact match to a persisted prefix unit. Groq batch and cache cannot stack. We charge the first real-time request as a miss even when most traffic is batched. Qwen is preview only.
+- DeepSeek lists two distinct direct models. This leaves a gap against the three-model target. Legacy aliases do not add a distinct tier. Peak is a stress scenario. Off-peak rates are half these rates and may change the recommendation.

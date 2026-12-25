@@ -1,4 +1,4 @@
-import { catalog } from './catalog.ts';
+import { catalog, providers } from './catalog.ts';
 import type { WorkloadLine } from './domain.ts';
 import { optimizeWorkload } from './engine.ts';
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -31,22 +31,41 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
   const saved = r.current - r.beforeCommitment;
   const low = saved < 50;
   const high = saved > 1000;
-  add(report, 'small', 'MONTHLY ESTIMATE  /  USD', 'eyebrow');
+  const top = add(report, 'div', '', 'row');
+  add(top, 'h2', 'Savings report');
+  const edit = add(top, 'button', '↑ Edit workloads', 'quiet');
+  edit.type = 'button';
+  edit.onclick = () => document.querySelector<HTMLInputElement>('#lines input')?.focus();
+  const summary = add(report, 'div', '', 'summary');
+  const result = add(summary, 'div');
+  add(result, 'p', 'Estimated monthly savings', 'eyebrow');
+  add(result, 'strong', usd(saved), 'headline');
+  const reduction = r.current > 0 ? (100 * saved) / r.current : 0;
+  const percentage = reduction > 0 && reduction < 0.1 ? '<0.1' : reduction.toFixed(1);
   add(
-    report,
-    'h2',
-    saved > 0 ? 'Save ' + usd(saved) + ' a month' : 'No operational savings found',
-    'headline',
+    result,
+    'p',
+    saved > 0
+      ? percentage + '% less · ' + usd(saved * 12) + ' saved per year'
+      : 'No lower-cost plan found for these settings.',
   );
-  const stats = add(report, 'div', '', 'stats');
-  for (const [label, n] of [
+  const costs = add(summary, 'div', '', 'costs');
+  for (const [label, value] of [
     ['Current / month', r.current],
     ['Optimised / month', r.beforeCommitment],
-    ['Annual savings', saved * 12],
-  ] as const)
-    add(add(stats, 'div', label), 'strong', usd(n), 'stat');
-  add(report, 'h3', 'Where savings come from');
-  const chart = add(report, 'div', '', 'chart');
+  ] as const) {
+    const pair = add(costs, 'div');
+    add(add(pair, 'div', label, 'row'), 'strong', usd(value));
+    const bar = add(pair, 'progress');
+    bar.max = r.current || 1;
+    bar.value = value;
+    bar.setAttribute('aria-label', label + ' relative to current cost');
+    bar.setAttribute('aria-valuetext', usd(value));
+  }
+  const overview = add(report, 'div', '', 'overview');
+  const levers = add(overview, 'div', '', 'breakdown');
+  add(levers, 'h3', 'Where savings come from');
+  const chart = add(levers, 'div', '', 'chart');
   for (const [lever, label] of [
     ['downgrade', 'Model change'],
     ['routing', 'Routing'],
@@ -63,12 +82,12 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
     add(row, 'strong', usd(value));
   }
   add(
-    report,
+    levers,
     'p',
-    'Each task uses one model plan. We then price repeat prefixes and delayed calls on the selected models, counting only additional savings.',
+    'Cache and batch savings apply after the model choice. Each saving counts once.',
     'note',
   );
-  const offer = add(report, 'div', '', high ? 'offer featured' : 'offer');
+  const offer = add(overview, 'div', '', high ? 'offer featured' : 'offer');
   add(
     offer,
     'h3',
@@ -94,6 +113,7 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
     const jump = add(offer, 'button', 'Request a Meterline call');
     jump.type = 'button';
     jump.onclick = () => {
+      emailPanel.open = true;
       intent.value = 'call';
       email.focus();
     };
@@ -101,7 +121,9 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
   r.reports.forEach((line, i) => {
     const block = add(report, 'div', '', 'breakdown');
     const w = workloads[i]!;
-    add(block, 'h3', w.label);
+    const title = add(block, 'div', '', 'row');
+    add(title, 'h3', w.label);
+    add(title, 'strong', usd(line.current - line.beforeCommitment) + ' saved per month', 'saving');
     const plan = line.allocations
       .map(
         (a) => (line.allocations.length > 1 ? Math.round(a.share * 100) + '% ' : '') + name(a.modelId),
@@ -119,19 +141,19 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
         usd(line.beforeCommitment) +
         ')',
     );
-    add(block, 'strong', usd(line.current - line.beforeCommitment) + ' saved per month');
     add(block, 'p', line.reason);
     if (line.routingPilot && line.strategy !== 'route')
       add(
         block,
         'p',
-        'Separate pilot: send 30% of easy requests to ' +
+        'As a separate pilot, route the easiest 30% of requests to ' +
           name(line.routingPilot.modelId) +
           ' to save ' +
           usd(line.routingPilot.monthlySavings) +
           ' at list rates. Excluded from the total.',
         'note',
       );
+    if (!line.alternatives.length) return;
     const table = add(block, 'table');
     add(table, 'caption', 'Best qualifying models · before commitment');
     const head = add(add(table, 'thead'), 'tr');
@@ -149,7 +171,8 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
             : other.provider !== current.provider
               ? 'New provider, review data policy'
               : 'Same provider, retest outputs';
-      add(row, 'td', other.name);
+      const model = add(row, 'td', other.name);
+      add(model, 'small', providers[other.provider]);
       add(row, 'td', usd(option.estimatedMonthlyCost));
       add(row, 'td', tiers[option.tier] + ' · ' + risk);
     }
@@ -164,7 +187,9 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
   );
   const create = add(share, 'button', 'Create public link');
   const link = add(share, 'a', '', 'public-link');
-  const form = add(share, 'form', '', 'contact');
+  const emailPanel = add(share, 'details');
+  add(emailPanel, 'summary', 'Email a report or contact Meterline');
+  const form = add(emailPanel, 'form', '', 'contact');
   function field(label: string, type = 'text') {
     const input = add(add(form, 'label', label), 'input');
     input.type = type;
@@ -185,6 +210,7 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
     ['call', 'Request a Meterline call'],
   ] as const)
     add(intent, 'option', text).value = id;
+  emailPanel.open = low;
   intent.value = low ? 'alerts' : 'report';
   const submit = add(form, 'button', 'Email my public link');
   submit.type = 'submit';

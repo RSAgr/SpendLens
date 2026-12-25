@@ -5,7 +5,7 @@ export const providers = {
   openai: 'OpenAI', anthropic: 'Anthropic', google: 'Google',
   mistral: 'Mistral', deepseek: 'DeepSeek · peak', hosted: 'Groq',
 };
-export const checked = '2026-12-22';
+export const checked = '2026-12-25';
 
 // The first release uses a common short-text envelope. These are application caps.
 function card(provider: Provider, id: string, name: string, size: Model['size'],
@@ -13,6 +13,7 @@ function card(provider: Provider, id: string, name: string, size: Model['size'],
   read?: number, min = 1024, write = input, batch = true): Model {
   const standard: TokenPricing = {input, output};
   if (read !== undefined) standard.cache = {read, write, minPrefixTokens: min};
+  if (standard.cache && provider === 'mistral') standard.cache.blockTokens = 64;
   if (batch) standard.batch = {input: input/2, output: output/2,
     stackWithCache: ['anthropic','openai','google'].includes(provider)};
   return {provider,id,name,size,standard,maxInputTokens:64000,maxOutputTokens:8192,

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog, providers} from '../src/catalog.ts';
+import {catalog, checked, providers} from '../src/catalog.ts';
 import {TASKS} from '../src/domain.ts';
 import {optimizeLine,segmentCost} from '../src/engine.ts';
 import {workload} from './fixtures.ts';
@@ -11,11 +11,16 @@ test('catalog covers six providers with unique IDs, documented pricing and task 
   assert.equal(Object.keys(providers).length,6);
   const pricing=readFileSync('PRICING_SOURCES.md','utf8');
   const tiers=readFileSync('MODEL_TIERS.md','utf8');
+  assert.ok(pricing.includes('checked '+checked));
   for(const p of Object.keys(providers)) {
     const rows=catalog.filter(m=>m.provider===p);
     assert.ok(rows.length>=(p==='deepseek'?2:3));
     for(const m of rows){
-      assert.ok(pricing.includes('| '+m.name+' | '+m.standard.input+' | '+m.standard.output+' |'));
+      const {input, output, cache, batch} = m.standard;
+      const columns = [m.name, input, output, cache?.write ?? '-', cache?.read ?? '-',
+        cache?.minPrefixTokens ?? '-', batch ? batch.input+' / '+batch.output : '-'];
+      assert.ok(pricing.includes('| '+columns.join(' | ')+' |'), m.name);
+      if (batch?.stackWithCache) assert.equal(batch.input / input, batch.output / output);
       assert.ok(tiers.includes('| '+m.name+' | '+TASKS.map(t=>m.tiers[t]).join(' | ')+' |'));
     }
   }
@@ -38,4 +43,11 @@ test('Gemini Carbon uses its 4096 token prefix threshold',()=>{
   const cost=(inputTokens:number)=>segmentCost({...workload,inputTokens,repeatedPrefixShare:1},catalog.find(m=>m.id==='gemini-4-carbon')!,200);
   assert.equal(cost(4095).cached,cost(4095).list);
   assert.ok(cost(4096).cached<cost(4096).list);
+});
+test('Mistral counts only full 64-token blocks including exact percentage boundaries', () => {
+  const model = catalog.find(m => m.id === 'mistral-large-4')!;
+  for (const [inputTokens, share, prefix] of [[63,1,0],[64,1,64],[127,1,64],[128,1,128],[6400,.29,1856]] as const) {
+    const cost = segmentCost({...workload,inputTokens,repeatedPrefixShare:share},model,100);
+    assert.ok(Math.abs(cost.list - cost.cached - 80 * prefix * (.7 - .07) / 1e6) < 1e-10);
+  }
 });

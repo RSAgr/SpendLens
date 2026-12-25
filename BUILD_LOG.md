@@ -25,3 +25,10 @@
 **Learned:** A “good enough” task could route easy calls below its chosen tier. The pilot now respects the same floor, and the report keeps an unselected routing alternative separate. An unaffordable quality target shows the baseline.
 **Stuck on:** Provider calls used simulated responses. Live Gemini, email delivery, deployment, remote CI, pricing review and three real interviews remain outstanding.
 **Tomorrow:** Audit rates, tiers and calculation edge cases. Review interview evidence and verify integrations when credentials are configured.
+
+## Day 5 — 2026-12-25
+**Hours worked:** Approximately 0.23 hours of elapsed AI-assisted work from 10:09 to 10:23 IST. Candidate time unreported.
+**Shipped today:** Applied the Petrol & Apricot palette to the editor and savings report. Added visible model rates, editable estimate labels and a monthly cost comparison. Reviewed provider pricing and provisional quality tiers. Corrected Mistral cache rounding and cache attribution when batch cannot stack. All 33 local tests passed. Checked desktop and phone-width layouts in Chrome.
+**Learned:** When one of two requests goes to batch, the remaining request cannot hit its own cold prefix. The previous proportional estimate credited a fraction of a cache hit.
+**Stuck on:** No completed interview notes available. Three genuine interviews still need evidence. DeepSeek lists two distinct direct models. Gemini intake and email remain simulated. Live trials, hosting and remote CI await review.
+**Tomorrow:** Polish the app, finish the remaining documentation and prepare the demo and deployment for review. Check interview evidence and the fifth genuine development date.

@@ -99,9 +99,9 @@ function publicPage(s: Snapshot, url: string) {
     <meta property="og:url" content="${url}"><meta property="og:image" content="${url}.png">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}">
     <meta name="twitter:image" content="${url}.png"><link rel="stylesheet" href="/style.css"></head>
-    <body><header><strong>SpendLens</strong><small>Shared estimate · USD</small></header><main>
-    <h1>${usd(s.savings)} in potential monthly savings</h1>
-    <p>${usd(s.current)} → ${usd(s.optimized)} per month · ${usd(s.savings * 12)} per year saved before commitment.</p>
+    <body><header><strong class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="13.5" cy="13.5" r="11"/><path d="m22 22 7 7"/><path d="m8.5 16 4-4 3 2 3-4" stroke="#116C70"/></svg>SpendLens</strong><small>Shared estimate · USD</small></header><main>
+    <div class="summary shared"><h1 class="eyebrow">Estimated monthly savings</h1><strong class="headline">${usd(s.savings)}</strong>
+    <p>${usd(s.current)} → ${usd(s.optimized)} per month · ${usd(s.savings * 12)} per year saved before commitment.</p></div>
     ${s.rows
       .map(
         (r) => `<article><h2>${escapeHtml(r.model)} → ${escapeHtml(r.recommendation)}</h2>
@@ -117,10 +117,10 @@ async function card(s: Snapshot) {
   const amount = usd(s.savings);
   return sharp(
     Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    <rect width="1200" height="630" fill="#073c35"/><g font-family="DejaVu Sans, Arial, sans-serif" fill="white">
+    <rect width="1200" height="630" fill="#103942"/><g font-family="DejaVu Sans, Arial, sans-serif" fill="white">
     <text x="76" y="105" font-size="46" font-weight="bold">SpendLens</text>
     <text x="76" y="235" font-size="34">Potential monthly savings</text>
-    <text x="70" y="385" fill="#a8f6cc" font-weight="bold" font-size="${Math.min(138, Math.floor(1450 / amount.length))}">${amount}</text>
+    <text x="70" y="385" fill="#A1EAD6" font-weight="bold" font-size="${Math.min(138, Math.floor(1450 / amount.length))}">${amount}</text>
     <text x="76" y="540" font-size="31">USD · Before committed capacity · ${s.rows.length} workload(s)</text></g></svg>`),
   )
     .png()

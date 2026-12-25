@@ -1,7 +1,13 @@
-import { catalog, providers } from './catalog.ts';
+import { catalog, checked, providers } from './catalog.ts';
 import { render, post } from './dashboard.ts';
 import { validateIntake, MAX_LINES } from './intake.ts';
 
+const checkedDate = document.querySelector('time')!;
+checkedDate.dateTime = checked;
+checkedDate.textContent = new Date(checked).toLocaleDateString('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 const tasks = {
   chat: 'Chat',
   classification: 'Classification / extraction',
@@ -82,7 +88,7 @@ function append(data: Draft) {
     '"></label>';
   // Only constant labels and catalog entries enter markup. Stored inputs are assigned as values.
   row.innerHTML =
-    '<div class="row"><h2></h2><button type="button" class="remove">Remove</button></div>' +
+    '<div class="row"><h2></h2><small class="rate"></small><button type="button" class="quiet remove">Remove</button></div>' +
     '<div class="grid"><label>Workload name<input required maxlength="100" name="label"></label>' +
     '<label>Provider<select name="provider">' +
     options(providers) +
@@ -121,9 +127,25 @@ function append(data: Draft) {
     field.value = data[field.name] ?? '';
     if (field instanceof HTMLSelectElement && !field.value) throw Error('Invalid saved selection');
   }
-  provider.onchange = () => {
-    populate();
-    save();
+  function showRates() {
+    const price = catalog.find((m) => m.id === model.value)!.standard;
+    row.querySelector('.rate')!.textContent =
+      '$' + price.input + ' input · $' + price.output + ' output / 1M tokens';
+  }
+  showRates();
+  row.oninput = (event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) return;
+    if (field === provider) populate();
+    const edited = field === provider ? 'modelId' : field.name;
+    row.dataset.inferred = (row.dataset.inferred ?? '')
+      .split(',')
+      .filter((key) => key !== edited)
+      .join(',');
+    if (edited === 'modelId') {
+      showRates();
+      for (const select of [provider, model]) select.parentElement?.querySelector('.inferred')?.remove();
+    } else field.parentElement?.querySelector('.inferred')?.remove();
   };
   row.querySelector('button')!.onclick = () => {
     row.remove();
@@ -189,7 +211,8 @@ form.onsubmit = (event) => {
     render(report, workloads);
     status.textContent = 'Review model quality on representative examples before switching.';
     report.hidden = false;
-    report.focus();
+    report.focus({ preventScroll: true });
+    report.scrollIntoView({ block: 'start' });
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : 'Review the workload values.';
   }
@@ -228,8 +251,8 @@ extract.onclick = async () => {
       requests: String(w.requests),
       inputTokens: String(w.inputTokens),
       outputTokens: String(w.outputTokens),
-      prefix: String(w.repeatedPrefixShare * 100),
-      batch: String(w.batchableShare * 100),
+      prefix: String(Number((w.repeatedPrefixShare * 100).toPrecision(12))),
+      batch: String(Number((w.batchableShare * 100).toPrecision(12))),
       inferred: inferred
         .map((f) => (f === 'batchableShare' ? 'batch' : f === 'repeatedPrefixShare' ? 'prefix' : f))
         .join(','),

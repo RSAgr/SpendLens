@@ -1,6 +1,8 @@
-# Model tiers · 2026-12-22
+# Model tiers · 2026-12-25
 
 These are provisional judgement calls based on linked provider use cases and feature support. The six columns in each row share its source. They are not measured accuracy scores. 0 excludes a task, 1 allows a basic pilot, 2 is a plausible general workload fit, 3 is a frontier candidate for that task. Validate on labelled user examples before migrating. Classification assumes bounded labels. RAG needs evidence of grounded answers. Agentic use requires reliable tool selection and recovery.
+
+The December 25 review checked model positioning and availability against the linked sources. No customer evaluation set was available. The scores remain hypotheses. Before switching, replay a representative sample against the current model and check errors on the hardest cases as well as average quality.
 
 ## OpenAI
 
@@ -15,19 +17,19 @@ These are provisional judgement calls based on linked provider use cases and fea
 
 | Model | Chat | Classification | Summary | Code | RAG | Agents | Rationale |
 |---|---|---|---|---|---|---|---|
-| Claude Fable 5.2 | 3 | 3 | 3 | 3 | 3 | 3 | Long-horizon reasoning supports complex tasks. Simpler task ratings inferred. [Source](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Claude Opus 5.6 | 3 | 3 | 3 | 3 | 3 | 3 | Advanced coding and knowledge work. Test factual grounding separately. [Source](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Claude Sonnet 5.6 | 2 | 3 | 2 | 2 | 2 | 2 | General purpose. Extraction rating assumes a fixed schema. [Source](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Claude Haiku 5.5 | 1 | 2 | 1 | 1 | 1 | 1 | Explicitly positioned for classification and routing. Limit other uses to pilots. [Source](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Claude Fable 5.2 | 3 | 3 | 3 | 3 | 3 | 3 | Long-horizon reasoning supports complex tasks. Simpler task ratings inferred. [Source](https://platform.claude.com/docs/en/about-claude/models/overview) |
+| Claude Opus 5.6 | 3 | 3 | 3 | 3 | 3 | 3 | Advanced coding and knowledge work. Test factual grounding separately. [Source](https://platform.claude.com/docs/en/about-claude/models/overview) |
+| Claude Sonnet 5.6 | 2 | 3 | 2 | 2 | 2 | 2 | General purpose. Extraction rating assumes a fixed schema. [Source](https://platform.claude.com/docs/en/about-claude/models/overview) |
+| Claude Haiku 5.5 | 1 | 2 | 1 | 1 | 1 | 1 | Explicitly positioned for classification and routing. Limit other uses to pilots. [Source](https://platform.claude.com/docs/en/about-claude/models/overview) |
 
 ## Google
 
 | Model | Chat | Classification | Summary | Code | RAG | Agents | Rationale |
 |---|---|---|---|---|---|---|---|
-| Gemini Carbon | 3 | 3 | 3 | 3 | 3 | 3 | Complex reasoning, factual accuracy and autonomous jobs support broad coverage. [Source](https://ai.google.dev/gemini-api/docs/pricing) |
-| Gemini Neon | 2 | 3 | 2 | 3 | 2 | 2 | Software engineering emphasis. Other workflows need local evidence. [Source](https://ai.google.dev/gemini-api/docs/pricing) |
-| Gemini Hydrogen | 2 | 2 | 2 | 2 | 1 | 2 | Everyday coding and agents. Conservative on grounded long-form answers. [Source](https://ai.google.dev/gemini-api/docs/pricing) |
-| Gemini 3.5 Flash-Lite | 1 | 2 | 1 | 1 | 1 | 1 | High-volume processing and translation. Treat reasoning as unvalidated. [Source](https://ai.google.dev/gemini-api/docs/pricing) |
+| Gemini Carbon | 3 | 3 | 3 | 3 | 3 | 3 | Complex reasoning, factual accuracy and autonomous jobs support broad coverage. [Source](https://ai.google.dev/gemini-api/docs/models) |
+| Gemini Neon | 2 | 3 | 2 | 3 | 2 | 2 | Software engineering emphasis. Other workflows need local evidence. [Source](https://ai.google.dev/gemini-api/docs/models) |
+| Gemini Hydrogen | 2 | 2 | 2 | 2 | 1 | 2 | Everyday coding and agents. Conservative on grounded long-form answers. [Source](https://ai.google.dev/gemini-api/docs/models) |
+| Gemini 3.5 Flash-Lite | 1 | 2 | 1 | 1 | 1 | 1 | High-volume processing and translation. Treat reasoning as unvalidated. [Source](https://ai.google.dev/gemini-api/docs/models) |
 
 ## Mistral
 

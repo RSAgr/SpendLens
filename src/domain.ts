@@ -31,6 +31,7 @@ export interface CachePricing {
   read: number;
   write: number;
   minPrefixTokens: number;
+  blockTokens?: number;
   storagePerMillionTokenHour?: number;
   storageHoursPerWrite?: number;
 }
