@@ -82,3 +82,9 @@ Using a temporary isolated Chrome test harness and simulated providers, checked 
 Lighthouse 13.9.1 mobile on the local home page first scored 78 / 100 / 96 for performance, accessibility and best practices. Reserving editor space and adding the missing favicon brought that run to 100 / 100 / 100. The [deployed home page](https://spendlens-05ia.onrender.com/) scored **99 / 100 / 100** in the December 26 mobile audit at 11:29 IST, above the required 85 / 90 / 90. The score describes a single run. A cold start may take longer.
 
 A subsequent live check verified database health, created a [synthetic report](https://spendlens-05ia.onrender.com/r/884d5bc494191197d3f15f5547be2395) and loaded its PNG. The HTML showed $279.60 in monthly savings and omitted the private label. The public URL, Open Graph preview address and large-image card metadata matched. This check used no external AI or email providers.
+
+## Hosted integration check · December 26
+
+One synthetic workload was sent through the deployed intake endpoint. Gemini returned HTTP 200 through SpendLens, preserved the model, monthly requests, input and output counts, and converted the two percentages to 0.5 and 0.15. Only the quality requirement was marked inferred. The [resulting public report](https://spendlens-05ia.onrender.com/r/f39f5fd743790787d23510401215499c) shows $281.13 monthly savings before commitment and omits the private label.
+
+The deployed lead endpoint returned 201 for one owner-authorised email. The matching report link appeared in the recipient's Gmail inbox. The test used onboarding@resend.dev. Delivery to other recipients requires a verified domain. The automated test suite still uses fixtures and sends no email.

@@ -12,7 +12,11 @@ The exact JSON Schema is exported as `schema` in [server/gemini.ts](server/gemin
 {"lines":[{"label":"Support chat","modelId":"gpt-6.2-sol","requests":40000,"inputTokens":2000,"outputTokens":350,"task":"chat","requirement":"good-enough","repeatedPrefixShare":0,"batchableShare":0,"inferred":["inputTokens","outputTokens","requirement","repeatedPrefixShare","batchableShare"]}]}
 ```
 
-The example illustrates the format. It is not a captured response. Counts must be integers and percentages are fractions. A repeated prompt share and delay-tolerant request share have different denominators. We ask for both explicitly and default missing shares to zero so an omission cannot create savings. Schema constraints alone cannot ensure a meaningful workload. For example, a line with both token counts zero fits the individual ranges and fails application validation. Empty results, unsupported IDs, bad shares, truncated output and timeouts leave manual entry available. No calculation runs until the user reviews and submits. Live provider trials remain pending.
+The example illustrates the format. It is not a captured response. Counts must be integers and percentages are fractions. A repeated prompt share and delay-tolerant request share have different denominators. We ask for both explicitly and default missing shares to zero so an omission cannot create savings. Schema constraints alone cannot ensure a meaningful workload. For example, a line with both token counts zero fits the individual ranges and fails application validation. Empty results, unsupported IDs, bad shares, truncated output and timeouts leave manual entry available. No calculation runs until the user reviews and submits. A separate live check on December 26 used the synthetic input below.
+
+> We run 40,000 customer support chats per month on GPT-6.2 Sol. Each request uses 2,000 input and 350 output tokens. Half the input is a repeated prefix. 15% of calls can wait 24 hours.
+
+The deployed endpoint returned one chat workload using gpt-6.2-sol with 40,000 calls, 2,000 input tokens, 350 output tokens, repeatedPrefixShare 0.5 and batchableShare 0.15. Only the default good-enough requirement was marked inferred. One successful extraction leaves overall accuracy unmeasured.
 
 ## A failing case and revision
 

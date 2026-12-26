@@ -6,13 +6,15 @@ SpendLens helps engineers who pay for LLM APIs see which workloads drive their b
 
 **[Open SpendLens](https://spendlens-05ia.onrender.com/)** · [Sample report](https://spendlens-05ia.onrender.com/r/884d5bc494191197d3f15f5547be2395) · [CI checks](https://github.com/RSAgr/SpendLens/actions/workflows/ci.yml)
 
-Manual comparison and report sharing are live. The free server may take about a minute to wake up. The walkthrough uses simulated Gemini and email responses. Live intake and email verification are pending.
+Manual comparison and report sharing are live. The free server may take about a minute to wake up. Gemini intake is live. The [Resend test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) delivers only to the account owner. Use **Create public link** to share an estimate until a sending domain is verified.
+
+The walkthrough replays a captured Gemini response and shows a reformatted copy of the delivered test email with the recipient omitted. [View the example from that run](https://spendlens-05ia.onrender.com/r/f39f5fd743790787d23510401215499c).
 
 ## Walkthrough
 
 ![Editor showing a support workload and the current per-million rates](docs/media/start.png)
 
-![Estimated fields after a simulated extraction, before any cost is calculated](docs/media/review.png)
+![Review of the captured Gemini extraction, with the inferred quality level marked before comparison](docs/media/review.png)
 
 ![Monthly and annual savings with a separate Meterline offer](docs/media/report.png)
 

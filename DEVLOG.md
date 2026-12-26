@@ -16,10 +16,10 @@
 | Brief item | Verified | Still open |
 |---|---|---|
 | Workload input | Six providers, 20 models, multi-line editing, per-task quality and reload recovery | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) listed two distinct direct models on recheck. No third entry fabricated. |
-| Plain-English intake | Structured schema, labelled estimates, correction, rejection and manual fallback using simulated responses | Live Gemini extraction and failure behaviour with a dedicated key |
+| Plain-English intake | Structured schema, labelled estimates, correction, rejection and manual fallback using simulated responses | Hosted extraction passed on a synthetic example. Failure cases tested with fixtures. |
 | Cost engine | Current price, replacements, cache, batch, routing and optional commitment with isolated fixtures | Recheck rates at submission and test uncertain tiers against real workloads |
 | Results | Desktop, 390px and 320px layouts, ordered arithmetic, contributions and both offer thresholds | Live mobile Lighthouse passed at 99 / 100 / 100. Repeat after material UI changes. |
-| Lead capture | PostgreSQL record and acceptance flag, unsuccessful email, quota, concurrency and client throttling | Verified sender, receipt in a real inbox and proxy configuration |
+| Lead capture | PostgreSQL record and acceptance flag, unsuccessful email, quota, concurrency and client throttling | Owner inbox delivery verified. Other recipients need a verified sending domain. Confirm proxy behaviour under real traffic. |
 | Sharing | Unique report URLs, server-side recalculation, public HTML, separate lead data and dynamic social image | Live report and PNG verified. Social platform rendering remains untested. |
 
 ## Before submission
