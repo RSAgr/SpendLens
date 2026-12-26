@@ -46,6 +46,32 @@ for (const [i, date] of dates.entries()) {
     'Log format ' + date,
   );
 }
+const read = (name) => readFileSync(name, 'utf8').replaceAll('\r', '');
+const words = (s) => s.trim().split(/\s+/).length;
+for (const [file, min, max] of [
+  ['GTM.md', 300, 700],
+  ['UNIT_ECONOMICS.md', 300, 700],
+  ['METRICS.md', 200, 500],
+]) {
+  if (!files.has(file)) continue;
+  const n = words(read(file));
+  check(n >= min && n <= max, file + ' word count ' + n);
+}
+if (files.has('RETRO.md')) {
+  const counts = read('RETRO.md')
+    .split(/^## .+$/m)
+    .slice(1)
+    .map(words);
+  check(
+    counts.length === 5 && counts.every((n) => n >= 150 && n <= 400),
+    'Retrospective lengths ' + counts.join(', '),
+  );
+}
+const media = [...files].filter((f) => f.startsWith('docs/media/') && read('README.md').includes(f));
+check(
+  media.filter((f) => f.endsWith('.png')).length >= 3 && media.some((f) => f.endsWith('.mp4')),
+  'Screenshots and local demo tracked and linked',
+);
 check(!git('status', '--porcelain'), 'Clean working tree');
 console.log(
   'Check content, interviews, public links, latest CI, email delivery and mobile Lighthouse manually.',

@@ -1,65 +1,53 @@
-# Architecture (Day 1 design)
-
-## Proposed system
+# SpendLens architecture
 
 ```mermaid
 flowchart TD
-  A[Browser: workload intake] --> B[Manual editor / localStorage]
-  A --> C[Server intake endpoint]
-  C --> D[Rate limit plus atomic budget reservation]
-  D --> E[LLM structured extraction]
-  E --> F[Schema validation]
-  F --> B
-  C -->|failure or cap| B
-  B --> G[Deterministic optimiser plus versioned pricing]
-  G --> H[Results and comparisons]
-  H --> I[Server report endpoint]
-  I --> J[(PostgreSQL public report)]
-  J --> K[Public report URL + Open Graph image]
-  H --> L[Optional lead form]
-  L --> M[(Private lead table)]
-  M --> N[Transactional email]
+  A[Optional plain English] --> B[Node intake endpoint]
+  B --> C[(PostgreSQL atomic reservations)]
+  C -->|Allowed| D[Gemini structured JSON]
+  D --> E[Validate fields and mark guesses]
+  E --> F[Editable browser draft]
+  A -->|Manual or intake failed| F
+  F <-->|Save and restore| G[Local storage]
+  F -->|User confirms| H[Shared TypeScript cost engine]
+  H --> I[Private comparison and trade-offs]
+  I -->|Share or email| J[Server validates and recomputes]
+  J --> K[(Redacted snapshot)]
+  K --> L[Public HTML and PNG]
+  I -->|Optional email| M[(Separate lead linked by report ID)]
+  M --> N[Resend sends report link]
 ```
 
-Plan: Next.js App Router and TypeScript for server rendering, dynamic report routes, share-card generation and an accessible form. Postgres (Neon or Supabase) for durable report and lead records; Resend for transactional email. These are provisional choices pending deployment access, not integrations that have been completed.
+## From text to a decision
 
-## Data flow
+The server passes only the submitted description and a fixed extraction contract to Gemini. Unknown model IDs, invalid fractions, zero total tokens, truncated output and timeouts leave the draft untouched. The user confirms replacement and can correct each marked guess. Comparison starts only on submit. The manual path has no model dependency. Editing invalidates the previous comparison.
 
-1. Visitor enters workload lines manually, or sends up to 4,000 characters to a server-only AI intake endpoint.
-2. The endpoint receives an untrusted extraction object. Strict type/enum/range validation accepts at most ten lines. Unknown model IDs or invalid data trigger an editable manual form rather than silently substituting values. Inferred values are flagged for review.
-3. The confirmed workload plus immutable catalog goes into `optimizeWorkload`. The optimiser evaluates baseline, compatible replacements, and a 30% small-model routing pilot. It compares alternatives before selecting a plan, and calculates marginal cache/batch savings on the *chosen* allocations.
-4. Public reports contain usage and results, plus a price snapshot version; contact details are stored in a separate private table only after explicit save. Public IDs will be cryptographically random.
+The vanilla TypeScript form already supported multiple workloads and local recovery. Keeping it avoids a client framework download and preserves the December 22 work. Node 24 runs the same typed catalog, validation and engine as the browser. The build removes type syntax and rewrites module extensions. CI type-checks separately. Sharp makes preview PNGs on the server, which needs native binary support.
 
-## Calculation assumptions
+## Calculation order
 
-- Baseline: unoptimised published list rates, USD, average tokens and monthly traffic. This is an estimate, not an audit of an actual invoice.
-- Standard versus long-context rates are selected per model and average input size. Context limits and output limits are checked before recommending a model.
-- Routing is a competing plan: 30% of traffic assumed easy enough for a small model; the rest retains the current model. No routing exception for strict frontier requirements. Show this as a pilot hypothesis.
-- Of prefix tokens that repeat, estimate 80% hits and at least one cold write per traffic allocation. Apply real read/write prices, threshold and (if relevant) storage charges. If caching raises costs, leave it off.
-- Batch savings apply only to delay-tolerant traffic, after caching. For a provider without verified stacking, batch or cache is selected for that traffic (not both). A proportional stacking rate may be enabled only when provider documentation supports it and no separate storage fee is discounted.
-- The fictional Meterline 20% committed-use discount is a separate *hypothetical* final stage applied to the remaining spend. Operational savings should be displayed independently of the commitment offer.
-- Quality tiers are explicitly task-dependent and will be documented with provider sources. No real tier is assumed based only on price.
+1. Current spend is monthly requests times the sum of input tokens times input rate and output tokens times output rate, divided by one million. The editor accepts up to 64,000 input and 8,192 output tokens per request. Include billed reasoning in output.
+2. Filter by context and task floor, then compare staying, switching entirely and routing 30% to a smaller qualifying model. The pilot leaves a majority of traffic on the incumbent until an evaluation measures the easy share. It is a hypothesis. Frontier work skips routing. Reject plans whose list subtotal exceeds baseline. If none qualify, display baseline without credits.
+3. Reprice the selected allocation. For each segment, round repeated tokens down to supported blocks and check minimum length. Expected hits are the lesser of 80% of requests and requests minus one, floored at zero. Hits save input minus read price. Misses cost the write premium and any configured storage. Ignore negative net savings. No credit is given for approximate semantic matches.
+4. For proportional stacking, apply the batch reduction to the cache-adjusted subtotal on eligible traffic. Otherwise compare all-real-time caching with a split where only the remaining real-time traffic earns hits. Select the cheapest whole plan after these adjustments.
+5. Subtract adjacent subtotals for attribution. Monthly savings equal baseline minus the final technical cost. Multiply by twelve for a steady-volume year. The hypothetical Meterline agreement takes 20% off remaining eligible spend at published rates, including applicable cache and batch prices. It excludes lines with unmet quality floors and appears separately. Display rounding can differ by a cent.
 
-## Planned abuse protection and $5/day limit
+For 40,000 calls with 2,000 input and 350 output tokens, GPT-6.2 Sol costs 40,000 × (2,000 × 2 + 350 × 10) ÷ 1,000,000 = $300. With no prefix or batch, Mistral Small 4 costs $20.40. The difference is $279.60 monthly or $3,355.20 annually. The illustrative contract would save another $4.08. A routing pilot cannot be added to that replacement.
 
-The API will require a shared durable rate limit per hashed IP, capped input bytes, capped output tokens, timeout, and an atomic reservation of maximum per-request cost against a UTC-day global budget. The reservation must be made before calling the provider; concurrent workers cannot exceed the limit. Reserve a conservative worst-case upper bound rather than relying on retrospective billing. Fail closed if the budget store is unavailable or exhausted. Manual intake remains available. No keys in browser code or the repository.
+## Storage and trust
 
-## Scale plan
+PostgreSQL stores reports, leads, a persistent random salt and expiring counters. Every process must share the same database. The conditional upsert increments a bucket only while below its limit. PostgreSQL serialises concurrent changes to the same row. Two independent pools making 80 reservations accepted ten in the integration test. Database failure prevents provider calls. SQLite is retained for offline loopback development without a URL. Changing stores starts independent counters, so never rotate stores to reset a live quota.
 
-At 10,000 reports/day: keep calculations local/pure, cache price snapshots, use indexed report lookups, avoid unnecessary AI calls, move email to a queue with idempotency, and keep budget/rate-limit state atomic across instances. Track intake failure, report completion and latency without collecting raw descriptions in analytics.
+A random 128-bit identifier grants access to a frozen estimate. The server revalidates inputs and recomputes all totals. It excludes free text, customer labels and lead data from the snapshot. The public reason includes task type, rates and workload assumptions. Anyone with the URL can recover those details. Search robots are discouraged and responses disable caching and referrers. There is no access revocation UI or automatic report expiry. Establish a retention and deletion policy before collecting real leads.
 
-## Day 2 implementation
+Contact submission requires a known report and validated bounded fields. The private lead is saved before the ten-second delivery attempt. A successful provider response records acceptance only. On failure the user can copy their link. A retry can create another lead. The server never accepts an arbitrary email body or destination URL for the report.
 
-The static editor uses native form controls, TypeScript modules and browser localStorage. Node 24 strips types for the prototype build. No framework or hosting choice has been finalised. Serving only out/ keeps the browser preview separate from future server credentials. Drafts may contain sensitive labels, so clear them on shared machines. No email is collected yet.
+## Bounded cost and latency
 
-The editor limits inputs to 64,000 and outputs to 8,192 tokens to stay in the short-text pricing bands. These are app limits. An unmet quality floor with no affordable alternative currently produces a validation message. The next report iteration should still show the baseline. Review the exploratory 30% route before treating it as an equivalent-quality recommendation.
+A request body is capped at 24,000 bytes. Each hashed IP gets three intake attempts, three lead attempts and twenty report submissions per fixed hour. Never trust a client-supplied forwarding header on a directly reachable host. The global email limit is 75 attempts per UTC day. Gemini input is limited to 4,000 characters and output to 4,096 tokens. The provider timeout is twelve seconds, the browser timeout sixteen seconds and PostgreSQL connection and statement limits five seconds each. Slow paths can outlive the browser. Manual comparison stays local.
 
-## December 24 implementation decisions
+At the [Gemini 3.5 Flash-Lite text prices and limits](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) checked December 26, even a full context and maximum output give (1,048,576 × $0.30 + 65,536 × $2.50) ÷ 1,000,000 = $0.4784128. Reserve $0.50 before every attempt, retaining failed and timed-out reservations. Ten per UTC day cap the dedicated key at $5 under these rates. Use no other callers, tools or automatic retries. Recheck prices before enabling a key. At exhaustion return 429 and keep the editor available.
 
-This section supersedes the proposed stack above. The existing DOM editor and pure TypeScript calculations run without a framework. A Node 24 server serves an explicit asset list and handles JSON requests. One SQLite database on a persistent volume holds redacted snapshots, separate leads, and usage counters. Use one host with durable storage. Set HOST, PORT, PUBLIC_URL (external HTTPS origin) and DB_PATH outside the static directory. Enable TRUST_PROXY=1 only behind one trusted proxy that overwrites X-Forwarded-For and prevents direct access. A stateless replica with its own database would invalidate the budget.
+## At 10,000 reports per day
 
-Intake accepts 4,000 characters within a 24,000-byte JSON body. Gemini returns editable, validated lines. A 12-second timeout, invalid output or absent key leaves the existing draft intact. Cost calculations start only on explicit comparison. Each task's routing candidate respects its quality floor. The dashboard uses savings before commitment for the $50 and $1,000 thresholds.
-
-Each intake reserves $0.50 before calling Gemini, including on failure. At the [Flash-Lite model limits and prices](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) checked December 24, even 1,048,576 input tokens at $0.30 per million and 65,536 output at $2.50 per million cost about $0.4785. We request at most 4,096 output tokens. An atomic conditional SQLite upsert admits ten calls per UTC day. Use a dedicated key, keep the database across restarts and recheck rates before changing models. Each IP has separate hourly limits of three intake, three lead and twenty report requests. Storage errors fail closed.
-
-Report creation validates inputs again and recomputes prices server-side. Random 128-bit URLs expose only catalog names, volumes and estimates. Free-text labels are excluded. Only the lead endpoint accepts contact fields for storage. Resend acceptance is not proof of inbox delivery. Alert and call requests record intent only. The public report and social image use the same saved snapshot.
+Calculations still run locally. Start by measuring peak concurrency, report size and p95 image latency. Put static assets on a CDN, cache immutable preview images by report ID and cap rendering concurrency. Keep contact data off the CDN. Index counter expiry and clean in batches. Use pooled database connections, migrations before rolling deploys and a durable email queue with per-request idempotency. Retain the shared budget across replicas. At this cap only ten daily intakes can use AI. Scale manual entry and offer local structured import before considering any budget change.

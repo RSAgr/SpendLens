@@ -1,25 +1,79 @@
-# Automated tests
+# Test inventory
 
-Run `npm test` with Node 24+. The current 16 tests passed on 2026-12-21. The fixtures use synthetic prices to keep arithmetic independent from changing provider catalogs.
+Node 24, after `npm ci --ignore-scripts`. From the repository root run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. The default suite uses isolated in-memory SQLite and skips one PostgreSQL-only test. No Gemini or Resend keys are used. The rate cards in tests/fixtures.ts are synthetic.
 
-| File | Test coverage |
-|---|---|
-| tests/engine.test.ts | baseline rate × volume; cheapest eligible replacement; frontier filter; cache hits/writes and prefix eligibility; non-double-counting after replacement; marginal stacked cache/batch savings; alternative routing; context constraints; long-context threshold; nonstacking cache or batch; multiple workload lines and annual savings; invalid numeric input |
-| tests/intake.test.ts | valid extraction and inference markers; invalid model/type/nonfinite values; invalid task, percentages, inference fields; response line-count limits |
+## PostgreSQL integration
 
-Next: run the TypeScript compiler and lint once dependencies can be installed; add catalog validation, integration and budget concurrency tests.
+Create a dedicated empty database ending in `_test` and set `TEST_DATABASE_URL` in the shell. The test role needs permission to create and drop its own schemas. Run `npm test` again. Each case creates a random schema inside the test database and removes only that schema on teardown. Never supply a production database. The application reads `DATABASE_URL` separately. The CI workflow exercises both backends.
 
-## Day 2
-Run npm test for all 20 tests. tests/catalog.test.ts covers ID uniqueness and source-table consistency, savings reconciliation across model-task pairs, DeepSeek versus Groq batch policy and the Gemini Carbon prefix boundary. Run npm run typecheck after npm ci. Run npm run build before opening the browser preview.
+December 26 local result — 39 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 38 with the PostgreSQL contention case skipped. Remote checks await a public repository.
 
-Chromium smoke checks at 390px and 1280px covered the $300 sample baseline, adding a second workload, provider change, saving and reloading values, rendering literal markup safely, removing a workload, rejecting 101% and checking for horizontal overflow. These are local checks, not Lighthouse scores.
+## tests/catalog.test.ts
 
-## December 24
+Run `node --test tests/catalog.test.ts`.
 
-Run `npm test` on Node 24 after `npm ci --ignore-scripts`. All 28 tests run without external services. The engine suite now checks the routing quality floor and an unmet frontier target. The seven cases in `tests/server.test.ts` cover structured extraction, disabled and failed intake, concurrent global reservations, UTC rollover, per-IP limits, public report privacy with PNG generation and simulated email acceptance, and rejected email. Provider tests use injected responses. Local browser checks covered the restored draft, disabled intake, the $300 baseline, chart, link creation and a 390px shared page. Hosted CI, live provider calls and mobile Lighthouse remain unverified.
+- catalog covers six providers with unique IDs, documented pricing and task ratings
+- catalog scenarios reconcile every marginal saving on supported tasks
+- peak DeepSeek and Groq batch rates use different discount policies
+- Gemini Carbon uses its 4096 token prefix threshold
+- Mistral counts only full 64-token blocks including exact percentage boundaries
 
-## December 25
+## tests/engine.test.ts
 
-All 33 offline tests passed on Node 24. Type checking and build passed. Biome reported 37 non-null assertion warnings and 43 template string suggestions, with no errors. The catalog test now checks every documented rate, prefix minimum and batch price. New cases cover Mistral's full 64-token blocks, non-stacking batch with one cold real-time request, a cheaper cache-only plan, skipping uneconomic cache writes and storage, and rejecting empty workloads.
+Run `node --test tests/engine.test.ts`.
 
-In Chrome Guest, the default sample went from $300.00 to $20.40 per month, saving $279.60 before commitment. Adding a workload hid the previous report. A simulated Gemini response produced six visible estimated labels including the derived provider. Editing the inferred input from 1,000 to 2,000 removed its label while preserving the others. At 400% browser zoom (about 380 CSS pixels of usable width), the controls stacked and the edited example showed $600.00 current spend, $30.00 optimised and $570.00 savings. This checks reflow on desktop Chrome. Physical-device testing and mobile Lighthouse are pending.
+- baseline is volume times per-token input and output rates
+- cheapest eligible replacement beats the expensive flagship
+- frontier requirement prevents downgrade and routing
+- cache write and read prices honor minimum prefix eligibility
+- no double counting: cache and batch apply only after replacement/routing
+- stacking uses marginal batch saving after cache, not baseline discount
+- routing never lowers the required tier and is separate from a replacement
+- no affordable frontier option keeps baseline without inventing a discount
+- context constraints exclude incompatible replacement
+- long context rate band switches only above threshold
+- nonstacking batch never applies a second discount to cached tokens
+- multiple lines sum correctly; annual savings are twelve months
+- bad input is rejected instead of silently generating a bill
+- nonstacking leaves one cold realtime call when half of two requests are batched
+- keep all traffic cached when batching would cost more
+- skip caching when cold writes and storage exceed read savings
+- empty workload cannot produce a zero-dollar report
+
+## tests/explanation.test.ts
+
+Run `node --test tests/explanation.test.ts`.
+
+- auditable baseline and full switch omit the unselected routing pilot and private labels
+- each displayed step starts with the previous subtotal and commitment stays separate
+- unattainable tier suppresses recommendations and hypothetical credits
+
+## tests/intake.test.ts
+
+Run `node --test tests/intake.test.ts`.
+
+- valid intake preserves fields and inference labels
+- invalid model, token types, and non-finite numbers are rejected
+- invalid percentages, tasks and inferred keys are rejected
+- empty or oversized response is rejected
+
+## tests/server.test.ts
+
+Run `node --test tests/server.test.ts`.
+
+- Gemini accepts structured rows and rejects malformed, oversized and interrupted output
+- AI off, invalid length and provider failure return actionable errors
+- concurrent intake requests respect the global daily cap across clients
+- reservations expire on the next UTC day
+- spoofed forwarded addresses cannot bypass direct per-IP limits on intake and leads
+- report is recomputed, redacted, shareable and linked from a simulated transactional email
+- email rejection is surfaced without claiming delivery and invalid reports cannot be emailed
+- two PostgreSQL pools share the client salt and reserve exactly ten slots under contention
+- percentage example separates delay-tolerant requests and repeated tokens before comparison
+- report endpoint enforces editor limits even when bypassing the browser
+
+## Browser checks · December 26
+
+Using a temporary isolated Chrome test harness and simulated providers, checked 1440, 390 and 320 CSS pixels. Confirmed inferred labels before comparison, corrected and restored a draft, compared the $300 example, expanded the calculations, requested a call at high savings, followed the shared link and checked that a private label and email were absent. Checked low savings, two workloads after reload and horizontal overflow at each captured step. [Walkthrough](docs/media/walkthrough.mp4).
+
+Lighthouse 13.9.1 mobile on the local home page first scored 78 / 100 / 96 for performance, accessibility and best practices. Reserving editor space and adding the missing favicon brought that run to 100 / 100 / 100. Recheck the deployed URL against 85 / 90 / 90. Local results do not establish public performance or live integration health.

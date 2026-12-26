@@ -9,6 +9,25 @@
 
 - 25 December · Updated the editor and savings report, reviewed the catalog and fixed partial-block and non-stacking cache estimates. See [TESTS.md](TESTS.md) for the simulated intake and Chrome checks.
 
+- 26 December · `54fba12` added PostgreSQL and contention tests. `ba5a7a0` exposed calculation order and fixed the initial layout shift. `fd69f08` tied launch channels to acquisition costs. Added five screenshots, a captioned local demo and a review draft of the retrospective.
+
+## Six-feature audit · December 26
+
+| Brief item | Verified locally | Still open |
+|---|---|---|
+| Workload input | Six providers, 20 models, multi-line editing, per-task quality and reload recovery | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) listed two distinct direct models on recheck. No third entry fabricated. |
+| Plain-English intake | Structured schema, labelled estimates, correction, rejection and manual fallback using simulated responses | Live Gemini extraction and failure behaviour with a dedicated key |
+| Cost engine | Current price, replacements, cache, batch, routing and optional commitment with isolated fixtures | Recheck rates at submission and test uncertain tiers against real workloads |
+| Results | Desktop, 390px and 320px layouts, ordered arithmetic, contributions and both offer thresholds | Mobile Lighthouse on deployed URL |
+| Lead capture | PostgreSQL record and acceptance flag, unsuccessful email, quota, concurrency and client throttling | Verified sender, receipt in a real inbox and proxy configuration |
+| Sharing | Unique report URLs, server-side recalculation, public HTML, separate lead data and dynamic social image | Public origin, cross-device preview and external sharing test |
+
+## Before submission
+
+The [official brief](https://drive.google.com/file/d/17nMbCg5CH6WkvhUgVG8o-EIyGIiaJ2YZ/view) requires three genuine 10–15 minute interviews with people paying for LLM APIs. Preliminary comments and invitations do not meet this requirement. Record initials, role, stage, approximate spend, at least three direct quotes, a surprise and a product change in 150–300 words each. Confirm permission before publication.
+
+Review the candidate's personal ratings and AI disclosure, verify daily hours, approve hosting and review the files before publishing. A Node web service and persistent managed PostgreSQL in the same region are the proposed deployment. Check the latest main workflow, public repository access, hosted demo, README links, server-only credentials, mobile scores, live email and intake. Submit one form only after the candidate approves. No public setup or submission has been made.
+
 ## Verification
 
 Use `npm ci --ignore-scripts`, then `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Use `node scripts/check-submission.mjs` in a full clone to check tracked paths, daily headings and original author dates. This checks structure only. Verify the public repository, deployed URL, interview evidence, screenshots, demo, live email delivery, green checks and mobile audit separately.

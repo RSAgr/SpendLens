@@ -51,6 +51,9 @@
       <p>Standard text rates checked <time id="checked"></time>. DeepSeek uses peak rates. Enter up to 64,000 input and 8,192 output tokens per request. Include billed reasoning tokens in output.</p>
       <p>We compare full replacements with a pilot that routes the easiest 30% of requests to a small model. Both must meet your quality floor. Frontier workloads skip the pilot. Quality tiers reflect provider descriptions. Test representative cases before switching.</p>
       <p>Repeated prefix is the share of input tokens identical at the start of each request. We assume 80% of eligible prefixes hit the cache, with at least one cold write. Batch applies to requests that can wait up to 24 hours. Discounts combine only on supported models.</p>
+      <h3>What if different questions need the same answer?</h3>
+      <p>Prefix caching reuses the identical start of a prompt. Semantic caching reuses a previous answer to a similar question. We give it no savings credit because similar wording can hide different customers, dates or permissions.</p>
+      <p>For a stable public FAQ, replay a small set of past questions offline. Measure wrong answers, lookup costs and how often reuse helps. Keep accounts isolated, expire outdated answers and send uncertain matches to the model. Avoid reusing private or live account data.</p>
       <p>The optional 20% Meterline discount is hypothetical. Manual drafts stay in this browser until you publish or email a report.</p>
     </details>
     <button type="button" class="quiet" id="reset">Clear saved workloads</button>
