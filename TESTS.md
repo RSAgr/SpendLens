@@ -6,7 +6,7 @@ Node 24, after `npm ci --ignore-scripts`. From the repository root run `npm run 
 
 Create a dedicated empty database ending in `_test` and set `TEST_DATABASE_URL` in the shell. The test role needs permission to create and drop its own schemas. Run `npm test` again. Each case creates a random schema inside the test database and removes only that schema on teardown. Never supply a production database. The application reads `DATABASE_URL` separately. The CI workflow exercises both backends.
 
-December 26 local result — 41 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 40 with the PostgreSQL contention case skipped. Remote checks await a public repository.
+December 26 local result — 42 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 41 with the PostgreSQL contention case skipped. Remote checks await a public repository.
 
 ## tests/catalog.test.ts
 
@@ -73,6 +73,7 @@ Run `node --test tests/server.test.ts`.
 - two PostgreSQL pools share the client salt and reserve exactly ten slots under contention
 - percentage example separates delay-tolerant requests and repeated tokens before comparison
 - report endpoint enforces editor limits even when bypassing the browser
+- health probe checks storage without exposing settings or spending a reservation
 
 ## Browser checks · December 26
 

@@ -4,7 +4,7 @@ SpendLens helps engineers who pay for LLM APIs see which workloads drive their b
 
 [Watch the 48-second captioned demo](docs/media/walkthrough.mp4) · [Calculation rules](ARCHITECTURE.md) · [Rates](PRICING_SOURCES.md) · [Tier rationale](MODEL_TIERS.md)
 
-**Deployment status** — Local review build. Public URL and hosted demo link pending approval. The walkthrough uses simulated Gemini and email responses. All prices and savings are calculated by the app.
+**Deployment status** — [CI checks](https://github.com/RSAgr/SpendLens/actions/workflows/ci.yml) · Public deployment pending verification. The walkthrough uses simulated Gemini and email responses. All prices and savings are calculated by the app.
 
 ## Walkthrough
 
@@ -47,6 +47,8 @@ Copy `.env.example` to `.env` only if no local configuration exists. Restart aft
 To use PostgreSQL locally, create separate empty databases, for example `createdb spendlens` and `createdb spendlens_test`, using an authorised PostgreSQL role. Point the two URLs at those databases. Existing SQLite files stay in place. The local preview had zero reports, leads and counters when checked, so no row transfer was needed.
 
 ### Deploy
+
+[Deploy on Render](https://render.com/deploy?repo=https://github.com/RSAgr/SpendLens) with [render.yaml](render.yaml). Confirm that both resources are free before applying. The blueprint connects the web service to a private PostgreSQL database in Singapore. The server uses Render's HTTPS address unless `PUBLIC_URL` is provided. The `/healthz` probe checks database access. Add optional Gemini and email secrets only in the service environment. [Free instance limits](https://render.com/docs/free) include a cold start after 15 idle minutes and a 30-day database lifetime. Plan migration before expiry to preserve links and data.
 
 Use a Node 24 web service with managed PostgreSQL. Run `npm ci --ignore-scripts && npm run build`, start with `npm start`, set `NODE_ENV=production`, bind `HOST=0.0.0.0` and use the assigned port. Store secrets in the host's environment. Require a verified TLS database connection. Set the final HTTPS origin and confirm proxy behaviour before enabling forwarded addresses. Initialise one process first. Keep one persistent database across all instances and deployments. The static output alone cannot serve reports or protect the API key.
 

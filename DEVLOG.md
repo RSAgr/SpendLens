@@ -26,7 +26,7 @@
 
 The [official brief](https://drive.google.com/file/d/17nMbCg5CH6WkvhUgVG8o-EIyGIiaJ2YZ/view) calls for three genuine 10–15 minute conversations with people paying for LLM APIs, names or initials, and at least three direct quotes per interview. [Customer notes](CUSTOMER_CONVERSATIONS.md) contain three role-only summaries at the participants’ request. The source wording is approximate, so the notes use paraphrases. Duration and exact quotes remain unconfirmed. Respect the request for privacy even if this leaves a gap against the brief.
 
-Review the candidate's personal ratings and AI disclosure, verify daily hours, approve hosting and review the files before publishing. A Node web service and persistent managed PostgreSQL in the same region are the proposed deployment. Check the latest main workflow, public repository access, hosted demo, README links, server-only credentials, mobile scores, live email and intake. Submit one form only after the candidate approves. No public setup or submission has been made.
+Review the candidate's personal ratings and AI disclosure, verify daily hours, approve hosting and review the files before publishing. A Node web service and persistent managed PostgreSQL in the same region are the proposed deployment. Check the latest main workflow, public repository access, hosted demo, README links, server-only credentials, mobile scores, live email and intake. Submit one form only after the candidate approves. The candidate approved public GitHub publication and hosting. Deployment verification and submission are separate steps.
 
 ## Verification
 

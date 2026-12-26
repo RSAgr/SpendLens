@@ -128,6 +128,10 @@ export function createApp(db: Store, env: Config, send: typeof fetch = fetch) {
     const error = (code: number, message: string) => reply(code, { error: message });
     try {
       if (req.method === 'GET') {
+        if (path === '/healthz') {
+          await db.one('SELECT 1');
+          return reply(200, { ok: true });
+        }
         const type = assets.get(path);
         if (type) return reply(200, readFileSync('out' + (path === '/' ? '/index.html' : path)), type);
         const match = path.match(/^\/r\/([a-f0-9]{32})(\.png)?$/);

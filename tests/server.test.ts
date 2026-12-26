@@ -227,3 +227,17 @@ test('report endpoint enforces editor limits even when bypassing the browser', a
     assert.equal((await post('reports', { lines: [{ ...line, ...bad }] })).status, 400);
   }
 });
+
+test('health probe checks storage without exposing settings or spending a reservation', async (t) => {
+  const { db, url } = await setup(t, { GEMINI_API_KEY: 'fixture' });
+  const probe = await fetch(url + '/healthz');
+  assert.equal(probe.status, 200);
+  assert.deepEqual(await probe.json(), { ok: true });
+  assert.equal(await db.one('SELECT 1 FROM limits'), undefined);
+  t.mock.method(db, 'one', async () => {
+    throw Error('private connection details');
+  });
+  const failure = await fetch(url + '/healthz');
+  assert.equal(failure.status, 503);
+  assert.doesNotMatch(await failure.text(), /private connection details/);
+});
