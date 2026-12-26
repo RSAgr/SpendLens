@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { catalog, checked } from '../src/catalog.ts';
 import { explainCosts, optimizeWorkload } from '../src/engine.ts';
 import { MAX_INTAKE_CHARACTERS, validateIntake } from '../src/intake.ts';
+import { reportMailer } from './mail.ts';
 import { extract } from './gemini.ts';
 
 const assets = new Map(
@@ -109,6 +110,7 @@ async function card(s: Snapshot) {
 
 export function createApp(db: Store, env: Config, send: typeof fetch = fetch) {
   const origin = new URL(env.PUBLIC_URL || 'http://127.0.0.1:8080').origin;
+  const mail = reportMailer(env, send);
   const { salt } = db;
   return createServer(async (req, res) => {
     const path = req.url?.split('?')[0] || '/';
@@ -192,8 +194,7 @@ export function createApp(db: Store, env: Config, send: typeof fetch = fetch) {
         await db.one('INSERT INTO reports VALUES (?,?,?)', id, JSON.stringify(s), Date.now());
         return reply(201, { id, url: origin + '/r/' + id });
       }
-      if (!env.RESEND_API_KEY || !env.EMAIL_FROM)
-        return error(503, 'Email delivery is off. Copy your public link instead.');
+      if (!mail) return error(503, 'Email delivery is off. Copy your public link instead.');
       const { email, company = '', role = '', band = '', intent, report } = body;
       if (
         typeof email !== 'string' ||
@@ -226,24 +227,7 @@ export function createApp(db: Store, env: Config, send: typeof fetch = fetch) {
         Date.now(),
       );
       if (!lead) throw Error('Lead storage failed');
-      const response = await send('https://api.resend.com/emails', {
-        method: 'POST',
-        redirect: 'error',
-        signal: AbortSignal.timeout(10000),
-        headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: env.EMAIL_FROM,
-          to: [email],
-          subject: 'Your SpendLens report',
-          text:
-            'View your cost estimate at ' +
-            origin +
-            '/r/' +
-            report +
-            '\nAnyone with this link can view the model and usage figures.',
-        }),
-      }).catch(() => null);
-      if (!response?.ok)
+      if (!(await mail(email, origin + '/r/' + report)))
         return error(502, 'Request saved, but delivery could not be confirmed. Copy the link instead.');
       await db.one('UPDATE leads SET delivered=1 WHERE id=?', String(lead.id));
       return reply(201, { sent: true });

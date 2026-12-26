@@ -1,12 +1,12 @@
 # Test inventory
 
-Node 24, after `npm ci --ignore-scripts`. From the repository root run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. The default suite uses isolated in-memory SQLite and skips one PostgreSQL-only test. No Gemini or Resend keys are used. The rate cards in tests/fixtures.ts are synthetic.
+Node 24, after `npm ci --ignore-scripts`. From the repository root run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. The default suite uses isolated in-memory SQLite and skips one PostgreSQL-only test. No Gemini, Brevo or Resend keys are used. The rate cards in tests/fixtures.ts are synthetic.
 
 ## PostgreSQL integration
 
 Create a dedicated empty database ending in `_test` and set `TEST_DATABASE_URL` in the shell. The test role needs permission to create and drop its own schemas. Run `npm test` again. Each case creates a random schema inside the test database and removes only that schema on teardown. Never supply a production database. The application reads `DATABASE_URL` separately. The CI workflow exercises both backends.
 
-December 26 local result — 42 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 41 with the PostgreSQL contention case skipped. The [first public workflow](https://github.com/RSAgr/SpendLens/actions/runs/51903509179) passed, including the separate PostgreSQL job step.
+December 26 local result — 45 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 44 with the PostgreSQL contention case skipped. The [first public workflow](https://github.com/RSAgr/SpendLens/actions/runs/51903509179) passed, including the separate PostgreSQL job step.
 
 ## tests/catalog.test.ts
 
@@ -74,6 +74,9 @@ Run `node --test tests/server.test.ts`.
 - percentage example separates delay-tolerant requests and repeated tokens before comparison
 - report endpoint enforces editor limits even when bypassing the browser
 - health probe checks storage without exposing settings or spending a reservation
+- Brevo receives only the sender, recipient and public report message
+- Brevo errors and missing receipts leave the lead unconfirmed without retrying through Resend
+- incomplete Brevo settings disable delivery even with Resend configured
 
 ## Browser checks · December 26
 
@@ -87,4 +90,4 @@ A subsequent live check verified database health, created a [synthetic report](h
 
 One synthetic workload was sent through the deployed intake endpoint. Gemini returned HTTP 200 through SpendLens, preserved the model, monthly requests, input and output counts, and converted the two percentages to 0.5 and 0.15. Only the quality requirement was marked inferred. The [resulting public report](https://spendlens-05ia.onrender.com/r/f39f5fd743790787d23510401215499c) shows $281.13 monthly savings before commitment and omits the private label.
 
-The deployed lead endpoint returned 201 for one owner-authorised email. The matching report link appeared in the recipient's Gmail inbox. The test used onboarding@resend.dev. Delivery to other recipients requires a verified domain. The automated test suite still uses fixtures and sends no email.
+The deployed lead endpoint returned 201 for one owner-authorised email. The matching report link appeared in the recipient's Gmail inbox. The test used onboarding@resend.dev. Resend requires a verified domain to reach other recipients. The automated test suite still uses fixtures and sends no email.

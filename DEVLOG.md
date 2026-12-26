@@ -19,7 +19,7 @@
 | Plain-English intake | Structured schema, labelled estimates, correction, rejection and manual fallback using simulated responses | Hosted extraction passed on a synthetic example. Failure cases tested with fixtures. |
 | Cost engine | Current price, replacements, cache, batch, routing and optional commitment with isolated fixtures | Recheck rates at submission and test uncertain tiers against real workloads |
 | Results | Desktop, 390px and 320px layouts, ordered arithmetic, contributions and both offer thresholds | Live mobile Lighthouse passed at 99 / 100 / 100. Repeat after material UI changes. |
-| Lead capture | PostgreSQL record and acceptance flag, unsuccessful email, quota, concurrency and client throttling | Owner inbox delivery verified. Other recipients need a verified sending domain. Confirm proxy behaviour under real traffic. |
+| Lead capture | PostgreSQL record and acceptance flag, unsuccessful email, quota, concurrency and client throttling | Resend owner inbox verified. Brevo request and failure handling tested with fixtures. Confirm proxy behaviour under real traffic. |
 | Sharing | Unique report URLs, server-side recalculation, public HTML, separate lead data and dynamic social image | Live report and PNG verified. Social platform rendering remains untested. |
 
 ## Before submission

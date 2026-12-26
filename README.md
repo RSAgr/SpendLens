@@ -6,7 +6,7 @@ SpendLens helps engineers who pay for LLM APIs see which workloads drive their b
 
 **[Open SpendLens](https://spendlens-05ia.onrender.com/)** · [Sample report](https://spendlens-05ia.onrender.com/r/884d5bc494191197d3f15f5547be2395) · [CI checks](https://github.com/RSAgr/SpendLens/actions/workflows/ci.yml)
 
-Manual comparison and report sharing are live. The free server may take about a minute to wake up. Gemini intake is live. The [Resend test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) delivers only to the account owner. Use **Create public link** to share an estimate until a sending domain is verified.
+Manual comparison, public links and Gemini intake are live. The free server may take about a minute to wake up. Report emails use the configured transactional sender. If delivery fails, choose **Create public link** and copy the URL.
 
 The walkthrough replays a captured Gemini response and shows a reformatted copy of the delivered test email with the recipient omitted. [View the example from that run](https://spendlens-05ia.onrender.com/r/f39f5fd743790787d23510401215499c).
 
@@ -46,7 +46,8 @@ Copy `.env.example` to `.env` only if no local configuration exists. Restart aft
 | HOST, PORT, PUBLIC_URL | Default `127.0.0.1`, `8080` and local origin. Use the exact public HTTPS origin for sharing and email. |
 | TRUST_PROXY | Default 0. Set to 1 only behind a trusted proxy which supplies the real client IP as the last forwarded address and blocks direct access. |
 | GEMINI_API_KEY | Dedicated, server-only key for structured intake. Absent keys leave manual entry available. |
-| RESEND_API_KEY, EMAIL_FROM | Server-only Resend key and verified sender for transactional email. Public links work independently. |
+| BREVO_API_KEY, BREVO_FROM | Server-only [Brevo API key](https://developers.brevo.com/reference/send-transac-email) and verified sender email address without a display name. Set both together. |
+| RESEND_API_KEY, EMAIL_FROM | Optional alternative when both Brevo settings are empty. The [Resend test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) sends only to the account owner. |
 
 To use PostgreSQL locally, create separate empty databases, for example `createdb spendlens` and `createdb spendlens_test`, using an authorised PostgreSQL role. Point the two URLs at those databases. Existing SQLite files stay in place. The local preview had zero reports, leads and counters when checked, so no row transfer was needed.
 

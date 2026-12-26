@@ -241,3 +241,69 @@ test('health probe checks storage without exposing settings or spending a reserv
   assert.equal(failure.status, 503);
   assert.doesNotMatch(await failure.text(), /private connection details/);
 });
+
+const mailConfig = {
+  PUBLIC_URL: 'https://example.org',
+  BREVO_API_KEY: 'brevo-test',
+  BREVO_FROM: 'sender@example.org',
+  EMAIL_FROM: 'other@example.org',
+  RESEND_API_KEY: 'resend-test',
+};
+
+test('Brevo receives only the sender, recipient and public report message', async (t) => {
+  const calls: Parameters<typeof fetch>[] = [];
+  const { post, db } = await setup(t, mailConfig, async (...args) => {
+    calls.push(args);
+    return Response.json({ messageId: 'accepted' }, { status: 201 });
+  });
+  const { id } = await (await post('reports', { lines: [line] })).json();
+  const email = 'user@example.org';
+  const result = await post('leads', { report: id, email, company: 'Private', role: 'CTO', intent: 'call' });
+  assert.equal(result.status, 201);
+  assert.equal(calls.length, 1);
+  const [url, options] = calls[0]!;
+  assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
+  assert.equal(options?.method, 'POST');
+  assert.equal(options?.redirect, 'error');
+  const headers = new Headers(options?.headers);
+  assert.equal(headers.get('api-key'), mailConfig.BREVO_API_KEY);
+  assert.equal(headers.has('authorization'), false);
+  assert.deepEqual(JSON.parse(String(options?.body)), {
+    sender: { name: 'SpendLens', email: mailConfig.BREVO_FROM },
+    to: [{ email }],
+    subject: 'Your SpendLens report',
+    textContent:
+      'View your cost estimate at https://example.org/r/' +
+      id +
+      '\nAnyone with this link can view the model and usage figures.',
+  });
+  assert.equal((await db.one('SELECT delivered FROM leads'))?.delivered, 1);
+});
+
+test('Brevo errors and missing receipts leave the lead unconfirmed without retrying through Resend', async (t) => {
+  const calls: string[] = [];
+  const { post, db } = await setup(t, mailConfig, async (url) => {
+    calls.push(String(url));
+    if (calls.length === 1) return Response.json({ message: 'private error' }, { status: 403 });
+    if (calls.length === 2) throw Error('private error');
+    return Response.json({}, { status: 201 });
+  });
+  const { id } = await (await post('reports', { lines: [line] })).json();
+  for (let i = 0; i < 3; i++) {
+    const result = await post('leads', { report: id, email: 'user' + i + '@example.org', intent: 'report' });
+    assert.equal(result.status, 502);
+    assert.doesNotMatch(await result.text(), /private error/);
+  }
+  assert.deepEqual(calls, Array(3).fill('https://api.brevo.com/v3/smtp/email'));
+  assert.equal(Number((await db.one('SELECT count(*) AS n FROM leads WHERE delivered=0'))?.n), 3);
+});
+
+test('incomplete Brevo settings disable delivery even with Resend configured', async (t) => {
+  const { post, db } = await setup(t, { ...mailConfig, BREVO_FROM: '' });
+  const { id } = await (await post('reports', { lines: [line] })).json();
+  assert.equal(
+    (await post('leads', { report: id, email: 'user@example.org', intent: 'report' })).status,
+    503,
+  );
+  assert.equal(await db.one('SELECT 1 FROM leads'), undefined);
+});

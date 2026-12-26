@@ -15,7 +15,7 @@ flowchart TD
   J --> K[(Redacted snapshot)]
   K --> L[Public HTML and PNG]
   I -->|Optional email| M[(Separate lead linked by report ID)]
-  M --> N[Resend sends report link]
+  M --> N[Brevo or Resend sends report link]
 ```
 
 ## From text to a decision
@@ -40,7 +40,7 @@ PostgreSQL stores reports, leads, a persistent random salt and expiring counters
 
 A random 128-bit identifier grants access to a frozen estimate. The server revalidates inputs and recomputes all totals. It excludes free text, customer labels and lead data from the snapshot. The public reason includes task type, rates and workload assumptions. Anyone with the URL can recover those details. Search robots are discouraged and responses disable caching and referrers. There is no access revocation UI or automatic report expiry. Establish a retention and deletion policy before collecting real leads.
 
-Contact submission requires a known report and validated bounded fields. The private lead is saved before the ten-second delivery attempt. A successful provider response records acceptance only. On failure the user can copy their link. A retry can create another lead. The server never accepts an arbitrary email body or destination URL for the report.
+Contact submission requires a known report and validated bounded fields. The private lead is saved before the ten-second delivery attempt. The server uses Brevo when configured. Clearing both Brevo settings enables the Resend configuration. An incomplete pair disables sending. A successful response with a message ID records provider acceptance only. SpendLens never retries with another provider because a timeout can happen after acceptance. On failure the user can copy their link. A retry can create another lead. The server never accepts an arbitrary email body or destination URL for the report.
 
 ## Bounded cost and latency
 
