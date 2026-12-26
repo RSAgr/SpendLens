@@ -6,7 +6,7 @@ Node 24, after `npm ci --ignore-scripts`. From the repository root run `npm run 
 
 Create a dedicated empty database ending in `_test` and set `TEST_DATABASE_URL` in the shell. The test role needs permission to create and drop its own schemas. Run `npm test` again. Each case creates a random schema inside the test database and removes only that schema on teardown. Never supply a production database. The application reads `DATABASE_URL` separately. The CI workflow exercises both backends.
 
-December 26 local result — 39 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 38 with the PostgreSQL contention case skipped. Remote checks await a public repository.
+December 26 local result — 41 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 40 with the PostgreSQL contention case skipped. Remote checks await a public repository.
 
 ## tests/catalog.test.ts
 
@@ -47,6 +47,8 @@ Run `node --test tests/explanation.test.ts`.
 - auditable baseline and full switch omit the unselected routing pilot and private labels
 - each displayed step starts with the previous subtotal and commitment stays separate
 - unattainable tier suppresses recommendations and hypothetical credits
+- sub-cent request prices stay visible and task success requires a separate replay
+- quality checks distinguish support escalations from retrieval quality
 
 ## tests/intake.test.ts
 

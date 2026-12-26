@@ -133,10 +133,10 @@ export function optimizeWorkload(lines: readonly WorkloadLine[], catalog: readon
 
 const grades = ['unsupported', 'basic', 'capable', 'frontier'];
 const evaluation = {
-  chat: 'review wrong answers and tone on difficult conversations',
-  classification: 'measure missed labels and invalid fields on a labelled sample',
+  chat: 'compare replies side by side on past conversations, track escalations and try trimming older turns while preserving key instructions',
+  classification: 'replay labelled examples and count missed labels and invalid fields separately from any generated replies',
   summarisation: 'check for omissions and invented details in long examples',
-  rag: 'check that answers cite retrieved evidence and decline unsupported questions',
+  rag: 'try fewer retrieved passages and check whether answers still cite the right evidence and decline unsupported questions',
   code: 'run the generated code against held-out tests',
   agentic: 'check tool selection and recovery from failed calls',
 };
@@ -185,6 +185,11 @@ export function explainCosts(line: WorkloadLine, report: LineReport, models: rea
     : `No cheaper supported batch plan for the ${wait} that can wait.`));
   steps.push(`Optional commitment · 20% off the remaining list-priced usage saves ${money(s.commitment)} → ${money(report.optimized)}. Hypothetical and excluded from the headline.`);
   if (report.routingPilot) steps.push('The 30% easy share is a trial assumption that leaves most calls on the original model. Measure the actual mix and routing overhead before rollout.');
-  steps.push('Tiers are estimates. Before switching, ' + evaluation[line.task] + '.');
+  const perRequest = (total: number) => (total / line.requests).toLocaleString('en-US', {
+    style: 'currency', currency: 'USD', maximumSignificantDigits: 5,
+  });
+  steps.push(`Average cost per API request · ${perRequest(report.current)} → ${perRequest(report.beforeCommitment)} before commitment. This assumes the same number of calls.`);
+  steps.push('Tiers are estimates. To test quality, ' + evaluation[line.task] + '.');
+  steps.push('Compare cost per successful task on the same sample. Divide total API spend, including retries and failed attempts, by the number of tasks completed correctly. If none succeed, reject the plan. Track latency and failures alongside cost.');
   return steps;
 }

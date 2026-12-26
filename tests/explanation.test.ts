@@ -32,3 +32,24 @@ test('unattainable tier suppresses recommendations and hypothetical credits', ()
   assert.equal(explainCosts(line, r, [small, flagship]).length, 1);
   assert.equal(r.optimized, r.current);
 });
+
+test('sub-cent request prices stay visible and task success requires a separate replay', () => {
+  const models = [flagship, small];
+  const report = optimizeLine(workload, models);
+  const steps = explainCosts(workload, report, models).join('\n');
+  assert.match(steps, /Average cost per API request · \$0.014 → \$0.0014 before commitment/);
+  assert.match(steps, /including retries and failed attempts/);
+  assert.match(steps, /If none succeed, reject/);
+  assert.deepEqual(report, optimizeLine(workload, models));
+});
+
+test('quality checks distinguish support escalations from retrieval quality', () => {
+  for (const [task, expected] of [
+    ['chat', /track escalations/],
+    ['rag', /fewer retrieved passages/],
+  ] as const) {
+    const line = { ...workload, task };
+    const report = optimizeLine(line, [flagship]);
+    assert.match(explainCosts(line, report, [flagship]).join('\n'), expected);
+  }
+});
