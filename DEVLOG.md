@@ -13,20 +13,20 @@
 
 ## Six-feature audit · December 26
 
-| Brief item | Verified locally | Still open |
+| Brief item | Verified | Still open |
 |---|---|---|
 | Workload input | Six providers, 20 models, multi-line editing, per-task quality and reload recovery | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) listed two distinct direct models on recheck. No third entry fabricated. |
 | Plain-English intake | Structured schema, labelled estimates, correction, rejection and manual fallback using simulated responses | Live Gemini extraction and failure behaviour with a dedicated key |
 | Cost engine | Current price, replacements, cache, batch, routing and optional commitment with isolated fixtures | Recheck rates at submission and test uncertain tiers against real workloads |
-| Results | Desktop, 390px and 320px layouts, ordered arithmetic, contributions and both offer thresholds | Mobile Lighthouse on deployed URL |
+| Results | Desktop, 390px and 320px layouts, ordered arithmetic, contributions and both offer thresholds | Live mobile Lighthouse passed at 99 / 100 / 100. Repeat after material UI changes. |
 | Lead capture | PostgreSQL record and acceptance flag, unsuccessful email, quota, concurrency and client throttling | Verified sender, receipt in a real inbox and proxy configuration |
-| Sharing | Unique report URLs, server-side recalculation, public HTML, separate lead data and dynamic social image | Public origin, cross-device preview and external sharing test |
+| Sharing | Unique report URLs, server-side recalculation, public HTML, separate lead data and dynamic social image | Live report and PNG verified. Social platform rendering remains untested. |
 
 ## Before submission
 
 The [official brief](https://drive.google.com/file/d/17nMbCg5CH6WkvhUgVG8o-EIyGIiaJ2YZ/view) calls for three genuine 10–15 minute conversations with people paying for LLM APIs, names or initials, and at least three direct quotes per interview. [Customer notes](CUSTOMER_CONVERSATIONS.md) contain three role-only summaries at the participants’ request. The source wording is approximate, so the notes use paraphrases. Duration and exact quotes remain unconfirmed. Respect the request for privacy even if this leaves a gap against the brief.
 
-Review the candidate's personal ratings and AI disclosure, verify daily hours, approve hosting and review the files before publishing. A Node web service and persistent managed PostgreSQL in the same region are the proposed deployment. Check the latest main workflow, public repository access, hosted demo, README links, server-only credentials, mobile scores, live email and intake. Submit one form only after the candidate approves. The candidate approved public GitHub publication and hosting. Deployment verification and submission are separate steps.
+SpendLens is [live on Render](https://spendlens-05ia.onrender.com/) using a Node web service and PostgreSQL 18 in Singapore. Review the candidate's personal ratings and AI disclosure and verify daily hours. Check the latest main workflow, public repository access, hosted demo, README links, server-only credentials, mobile scores, live email and intake. Submit one form only after the candidate approves. The candidate approved public GitHub publication and hosting. Deployment verification and submission are separate steps.
 
 ## Verification
 

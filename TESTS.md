@@ -6,7 +6,7 @@ Node 24, after `npm ci --ignore-scripts`. From the repository root run `npm run 
 
 Create a dedicated empty database ending in `_test` and set `TEST_DATABASE_URL` in the shell. The test role needs permission to create and drop its own schemas. Run `npm test` again. Each case creates a random schema inside the test database and removes only that schema on teardown. Never supply a production database. The application reads `DATABASE_URL` separately. The CI workflow exercises both backends.
 
-December 26 local result — 42 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 41 with the PostgreSQL contention case skipped. Remote checks await a public repository.
+December 26 local result — 42 passed with PostgreSQL 18, including concurrent reservations through two pools, redaction of stored and rendered reports, and lead persistence. SQLite passed 41 with the PostgreSQL contention case skipped. The [first public workflow](https://github.com/RSAgr/SpendLens/actions/runs/51903509179) passed, including the separate PostgreSQL job step.
 
 ## tests/catalog.test.ts
 
@@ -79,4 +79,6 @@ Run `node --test tests/server.test.ts`.
 
 Using a temporary isolated Chrome test harness and simulated providers, checked 1440, 390 and 320 CSS pixels. Confirmed inferred labels before comparison, corrected and restored a draft, compared the $300 example, expanded the calculations, requested a call at high savings, followed the shared link and checked that a private label and email were absent. Checked low savings, two workloads after reload and horizontal overflow at each captured step. [Walkthrough](docs/media/walkthrough.mp4).
 
-Lighthouse 13.9.1 mobile on the local home page first scored 78 / 100 / 96 for performance, accessibility and best practices. Reserving editor space and adding the missing favicon brought that run to 100 / 100 / 100. Recheck the deployed URL against 85 / 90 / 90. Local results do not establish public performance or live integration health.
+Lighthouse 13.9.1 mobile on the local home page first scored 78 / 100 / 96 for performance, accessibility and best practices. Reserving editor space and adding the missing favicon brought that run to 100 / 100 / 100. The [deployed home page](https://spendlens-05ia.onrender.com/) scored **99 / 100 / 100** in the December 26 mobile audit at 11:29 IST, above the required 85 / 90 / 90. The score describes a single run. A cold start may take longer.
+
+A subsequent live check verified database health, created a [synthetic report](https://spendlens-05ia.onrender.com/r/884d5bc494191197d3f15f5547be2395) and loaded its PNG. The HTML showed $279.60 in monthly savings and omitted the private label. The public URL, Open Graph preview address and large-image card metadata matched. This check used no external AI or email providers.

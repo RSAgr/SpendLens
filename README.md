@@ -4,7 +4,9 @@ SpendLens helps engineers who pay for LLM APIs see which workloads drive their b
 
 [Watch the 48-second captioned demo](docs/media/walkthrough.mp4) · [Calculation rules](ARCHITECTURE.md) · [Rates](PRICING_SOURCES.md) · [Tier rationale](MODEL_TIERS.md)
 
-**Deployment status** — [CI checks](https://github.com/RSAgr/SpendLens/actions/workflows/ci.yml) · Public deployment pending verification. The walkthrough uses simulated Gemini and email responses. All prices and savings are calculated by the app.
+**[Open SpendLens](https://spendlens-05ia.onrender.com/)** · [Sample report](https://spendlens-05ia.onrender.com/r/884d5bc494191197d3f15f5547be2395) · [CI checks](https://github.com/RSAgr/SpendLens/actions/workflows/ci.yml)
+
+Manual comparison and report sharing are live. The free server may take about a minute to wake up. The walkthrough uses simulated Gemini and email responses. Live intake and email verification are pending.
 
 ## Walkthrough
 
@@ -52,7 +54,7 @@ To use PostgreSQL locally, create separate empty databases, for example `created
 
 Use a Node 24 web service with managed PostgreSQL. Run `npm ci --ignore-scripts && npm run build`, start with `npm start`, set `NODE_ENV=production`, bind `HOST=0.0.0.0` and use the assigned port. Store secrets in the host's environment. Require a verified TLS database connection. Set the final HTTPS origin and confirm proxy behaviour before enabling forwarded addresses. Initialise one process first. Keep one persistent database across all instances and deployments. The static output alone cannot serve reports or protect the API key.
 
-Check a fresh report link in a separate session, its PNG preview, a consented test email, AI failure and success, and mobile Lighthouse on the actual host. Confirm the latest main commit passes CI and replace the pending URL above before submission.
+Check a fresh report link in a separate session, its PNG preview, a consented test email, AI failure and success, and mobile Lighthouse on the actual host. Confirm the latest main commit passes CI before submission.
 
 ## Decisions
 
