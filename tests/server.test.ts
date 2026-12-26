@@ -2,7 +2,27 @@ import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import sharp from 'sharp';
-import { createApp, openStore, allow } from '../server/app.ts';
+import { createApp } from '../server/app.ts';
+import { openStore, allow } from '../server/storage.ts';
+import { randomBytes } from 'node:crypto';
+import { Pool } from 'pg';
+
+const testUrl = process.env.TEST_DATABASE_URL;
+async function isolated(t: TestContext) {
+  if (!testUrl) return { path: ':memory:' };
+  if (!new URL(testUrl).pathname.endsWith('_test')) throw Error('Use a dedicated _test database');
+  const admin = new Pool({ connectionString: testUrl });
+  const schema = 'test_' + randomBytes(12).toString('hex');
+  await admin.query('CREATE SCHEMA ' + schema);
+  t.after(async () => {
+    try {
+      await admin.query('DROP SCHEMA ' + schema + ' CASCADE');
+    } finally {
+      await admin.end();
+    }
+  });
+  return { url: testUrl, schema };
+}
 import { extract } from '../server/gemini.ts';
 import { workload } from './fixtures.ts';
 const line = { ...workload, label: 'Private Person', modelId: 'gpt-6.2-sol', inferred: ['inputTokens'] };
@@ -12,13 +32,13 @@ const success = (data: unknown) =>
   });
 const simulated: typeof fetch = async () => success({ lines: [line] });
 async function setup(t: TestContext, env: Record<string, string> = {}, send: typeof fetch = simulated) {
-  const db = openStore(':memory:');
+  const db = await openStore(await isolated(t));
   const app = createApp(db, env, send);
   app.listen(0, '127.0.0.1');
   await once(app, 'listening');
-  t.after(() => {
+  t.after(async () => {
     app.close();
-    db.close();
+    await db.close();
   });
   const addr = app.address();
   assert.ok(addr && typeof addr === 'object');
@@ -68,14 +88,14 @@ test('concurrent intake requests respect the global daily cap across clients', a
   assert.equal(requests.filter((r) => r.status === 429).length, 4);
   assert.equal(requests.filter((r) => r.status === 200).length, 10);
 });
-test('reservations expire on the next UTC day', () => {
-  const db = openStore(':memory:');
+test('reservations expire on the next UTC day', async (t) => {
+  const db = await openStore(await isolated(t));
   try {
-    assert.equal(allow(db, 'budget', 1, 86400, 0), true);
-    assert.equal(allow(db, 'budget', 1, 86400, 86399999), false);
-    assert.equal(allow(db, 'budget', 1, 86400, 86400000), true);
+    assert.equal(await allow(db, 'budget', 1, 86400, 0), true);
+    assert.equal(await allow(db, 'budget', 1, 86400, 86399999), false);
+    assert.equal(await allow(db, 'budget', 1, 86400, 86400000), true);
   } finally {
-    db.close();
+    await db.close();
   }
 });
 
@@ -116,7 +136,7 @@ test('report is recomputed, redacted, shareable and linked from a simulated tran
   });
   assert.equal(lead.status, 201);
   assert.ok(sent.includes('/r/' + id));
-  assert.equal(db.prepare('SELECT delivered FROM leads').get()?.delivered, 1);
+  assert.equal((await db.one('SELECT delivered FROM leads'))?.delivered, 1);
   const html = await (await fetch(url + '/r/' + id)).text();
   assert.doesNotMatch(html, /Acme|user@example|Private Person|123456|CTO/);
   assert.match(html, /GPT-6.2 Sol/);
@@ -140,5 +160,31 @@ test('email rejection is surfaced without claiming delivery and invalid reports 
   assert.equal((await post('leads', lead)).status, 400);
   const { id } = await (await post('reports', { lines: [line] })).json();
   assert.equal((await post('leads', { ...lead, report: id })).status, 502);
-  assert.equal(db.prepare('SELECT delivered FROM leads').get()?.delivered, 0);
+  assert.equal((await db.one('SELECT delivered FROM leads'))?.delivered, 0);
 });
+
+test(
+  'two PostgreSQL pools share the client salt and reserve exactly ten slots under contention',
+  { skip: !testUrl },
+  async (t) => {
+    const options = await isolated(t);
+    const a = await openStore(options);
+    const b = await openStore(options);
+    try {
+      assert.equal(a.salt, b.salt);
+      const accepted = await Promise.all(
+        Array.from({ length: 80 }, (_, i) => allow(i % 2 ? a : b, 'gemini', 10, 86400, 123)),
+      );
+      assert.equal(accepted.filter(Boolean).length, 10);
+    } finally {
+      await Promise.all([a.close(), b.close()]);
+    }
+    const restarted = await openStore(options);
+    try {
+      assert.equal(await allow(restarted, 'gemini', 10, 86400, 124), false);
+      assert.equal(await allow(restarted, 'gemini', 10, 86400, 86400000), true);
+    } finally {
+      await restarted.close();
+    }
+  },
+);

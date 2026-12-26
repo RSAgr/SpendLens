@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createHmac, randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
-import { DatabaseSync } from 'node:sqlite';
+import { allow, type Store } from './storage.ts';
 import sharp from 'sharp';
 import { catalog, checked } from '../src/catalog.ts';
 import { optimizeWorkload } from '../src/engine.ts';
@@ -26,33 +26,6 @@ const escapeHtml = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const modelName = (id: string) => catalog.find((m) => m.id === id)!.name;
 type Config = Record<string, string | undefined>;
-
-export function openStore(path: string) {
-  const db = new DatabaseSync(path);
-  db.exec(`PRAGMA busy_timeout=3000;
-    PRAGMA journal_mode=WAL;
-    CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, snapshot TEXT NOT NULL, created INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS leads(id INTEGER PRIMARY KEY, report TEXT REFERENCES reports(id),
-      email TEXT, company TEXT, role TEXT, band TEXT, intent TEXT, delivered INTEGER DEFAULT 0, created INTEGER);
-    CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
-  db.prepare('INSERT OR IGNORE INTO settings VALUES (?,?)').run('salt', randomBytes(32).toString('hex'));
-  return db;
-}
-
-// One atomic conditional upsert per counter, shared across all connections.
-// Even an interrupted provider request consumes its full reservation.
-export function allow(db: DatabaseSync, scope: string, max: number, seconds: number, now = Date.now()) {
-  const period = seconds * 1000;
-  const bucket = Math.floor(now / period);
-  const key = scope + ':' + bucket;
-  return (
-    db
-      .prepare(`INSERT INTO limits VALUES (?,1,?)
-    ON CONFLICT(key) DO UPDATE SET n=n+1 WHERE n < ?`)
-      .run(key, (bucket + 1) * period, max).changes === 1
-  );
-}
 
 async function readBody(req: IncomingMessage) {
   const chunks: Buffer[] = [];
@@ -127,9 +100,9 @@ async function card(s: Snapshot) {
     .toBuffer();
 }
 
-export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fetch) {
+export function createApp(db: Store, env: Config, send: typeof fetch = fetch) {
   const origin = new URL(env.PUBLIC_URL || 'http://127.0.0.1:8080').origin;
-  const salt = db.prepare("SELECT value FROM settings WHERE key='salt'").get()!.value as string;
+  const { salt } = db;
   return createServer(async (req, res) => {
     const path = req.url?.split('?')[0] || '/';
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -152,7 +125,7 @@ export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fe
         if (type) return reply(200, readFileSync('out' + (path === '/' ? '/index.html' : path)), type);
         const match = path.match(/^\/r\/([a-f0-9]{32})(\.png)?$/);
         if (!match) return error(404, 'Not found');
-        const row = db.prepare('SELECT snapshot FROM reports WHERE id=?').get(match[1]!);
+        const row = await db.one('SELECT snapshot FROM reports WHERE id=?', match[1]!);
         if (!row) return error(404, 'Unknown report');
         const s = JSON.parse(String(row.snapshot));
         if (match[2]) return reply(200, await card(s), 'image/png');
@@ -172,8 +145,8 @@ export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fe
           : req.socket.remoteAddress;
       if (!ip || !isIP(ip)) return error(400, 'Cannot establish client IP');
       const client = createHmac('sha256', salt).update(ip).digest('hex');
-      db.prepare('DELETE FROM limits WHERE expires <= ?').run(Date.now());
-      if (!allow(db, path + client, path === '/api/reports' ? 20 : 3, 3600))
+      await db.one('DELETE FROM limits WHERE expires <= ?', Date.now());
+      if (!(await allow(db, path + client, path === '/api/reports' ? 20 : 3, 3600)))
         return error(429, 'Hourly limit reached. Try again later.');
       let body: Record<string, unknown>;
       try {
@@ -190,7 +163,7 @@ export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fe
         )
           return error(400, 'Enter 1–4,000 characters.');
         if (!env.GEMINI_API_KEY) return error(503, 'AI intake is off.');
-        if (!allow(db, 'gemini', 10, 86400)) return error(429, 'Daily AI budget reached.');
+        if (!(await allow(db, 'gemini', 10, 86400))) return error(429, 'Daily AI budget reached.');
         try {
           return reply(200, await extract(body.description.trim(), env.GEMINI_API_KEY, send));
         } catch {
@@ -205,7 +178,7 @@ export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fe
           return error(400, 'Invalid workload. Please review your inputs.');
         }
         const id = randomBytes(16).toString('hex');
-        db.prepare('INSERT INTO reports VALUES (?,?,?)').run(id, JSON.stringify(s), Date.now());
+        await db.one('INSERT INTO reports VALUES (?,?,?)', id, JSON.stringify(s), Date.now());
         return reply(201, { id, url: origin + '/r/' + id });
       }
       if (!env.RESEND_API_KEY || !env.EMAIL_FROM)
@@ -215,14 +188,12 @@ export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fe
         typeof email !== 'string' ||
         email.length > 254 ||
         !/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(email) ||
-        ![company, role, band].every(
-          (v) => typeof v === 'string' && v.length <= 100 && !/[\r\n]/.test(v),
-        ) ||
+        ![company, role, band].every((v) => typeof v === 'string' && v.length <= 100 && !/[\r\n]/.test(v)) ||
         typeof intent !== 'string' ||
         !['report', 'call', 'alerts'].includes(intent) ||
         typeof report !== 'string' ||
         !/^[a-f0-9]{32}$/.test(report) ||
-        !db.prepare('SELECT 1 FROM reports WHERE id=?').get(report)
+        !(await db.one('SELECT 1 FROM reports WHERE id=?', report))
       )
         return error(400, 'Check your email and report.');
       if (
@@ -232,12 +203,18 @@ export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fe
         typeof intent !== 'string'
       )
         return error(400, 'Check contact details.');
-      if (!allow(db, 'email', 75, 86400)) return error(429, 'Daily email limit reached.');
-      const lead = db
-        .prepare(
-          'INSERT INTO leads(report,email,company,role,band,intent,created) VALUES(?,?,?,?,?,?,?)',
-        )
-        .run(report, email, company, role, band, intent, Date.now());
+      if (!(await allow(db, 'email', 75, 86400))) return error(429, 'Daily email limit reached.');
+      const lead = await db.one(
+        'INSERT INTO leads(report,email,company,role,band,intent,created) VALUES(?,?,?,?,?,?,?) RETURNING id',
+        report,
+        email,
+        company,
+        role,
+        band,
+        intent,
+        Date.now(),
+      );
+      if (!lead) throw Error('Lead storage failed');
       const response = await send('https://api.resend.com/emails', {
         method: 'POST',
         redirect: 'error',
@@ -257,7 +234,7 @@ export function createApp(db: DatabaseSync, env: Config, send: typeof fetch = fe
       }).catch(() => null);
       if (!response?.ok)
         return error(502, 'Request saved, but delivery could not be confirmed. Copy the link instead.');
-      db.prepare('UPDATE leads SET delivered=1 WHERE id=?').run(lead.lastInsertRowid);
+      await db.one('UPDATE leads SET delivered=1 WHERE id=?', String(lead.id));
       return reply(201, { sent: true });
     } catch {
       return error(503, 'Service unavailable. Please try again later.');
