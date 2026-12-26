@@ -141,6 +141,22 @@ test('report is recomputed, redacted, shareable and linked from a simulated tran
   assert.doesNotMatch(html, /Acme|user@example|Private Person|123456|CTO/);
   assert.match(html, /GPT-6.2 Sol/);
   assert.match(html, /\$400\.00/);
+  assert.match(html, /How we calculated this/);
+  assert.match(html, /Current list cost/);
+  assert.doesNotMatch(
+    String((await db.one('SELECT snapshot FROM reports'))?.snapshot),
+    /Private Person|Acme|user@example/,
+  );
+  assert.deepEqual(
+    await db.one('SELECT email,company,role,band,intent FROM leads').then((row) => ({ ...row })),
+    {
+      email: 'user@example.org',
+      company: 'Acme',
+      role: 'CTO',
+      band: '100+',
+      intent: 'call',
+    },
+  );
   assert.match(html, /og:image/);
   assert.match(html, /summary_large_image/);
   const image = await fetch(url + '/r/' + id + '.png');
@@ -188,3 +204,26 @@ test(
     }
   },
 );
+
+test('percentage example separates delay-tolerant requests and repeated tokens before comparison', async () => {
+  const input = 'Classify tickets. 15% can wait and half the input repeats.';
+  const result = await extract(input, 'test', async (_, init) => {
+    const request = JSON.parse(String(init?.body));
+    assert.equal(request.contents[0].parts[0].text, input);
+    assert.match(request.systemInstruction.parts[0].text, /batchableShare 0.15 and repeatedPrefixShare 0.5/);
+    assert.equal(request.generationConfig.responseJsonSchema.properties.lines.maxItems, 10);
+    return success({ lines: [{ ...line, batchableShare: 0.15, repeatedPrefixShare: 0.5 }] });
+  });
+  assert.equal(result.lines[0]?.batchableShare, 0.15);
+  assert.equal(result.lines[0]?.repeatedPrefixShare, 0.5);
+  await assert.rejects(
+    extract(input, 'test', async () => success({ lines: [{ ...line, batchableShare: 15 }] })),
+  );
+});
+
+test('report endpoint enforces editor limits even when bypassing the browser', async (t) => {
+  const { post } = await setup(t);
+  for (const bad of [{ inputTokens: 64001 }, { outputTokens: 8193 }]) {
+    assert.equal((await post('reports', { lines: [{ ...line, ...bad }] })).status, 400);
+  }
+});

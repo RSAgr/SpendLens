@@ -571,3 +571,18 @@ td:nth-child(2) {
     appearance: auto;
   }
 }
+.calculation {
+  margin: 1rem 0;
+  border-block: 1px solid #cadbd8;
+  padding: 0.8rem 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.calculation ol { padding-inline-start: 1.55rem; }
+.calculation li { margin-block: 0.75rem; font-variant-numeric: tabular-nums; }
+.calculation li::marker { color: #116c70; font-weight: 700; }
+/* Reserve the editor's space while the module restores the first workload. */
+#lines:empty { min-height: 27rem; }
+@media (max-width: 700px) {
+  #lines:empty { min-height: 58rem; }
+}

@@ -1,6 +1,6 @@
 import { catalog, providers } from './catalog.ts';
 import type { WorkloadLine } from './domain.ts';
-import { optimizeWorkload } from './engine.ts';
+import { explainCosts, optimizeWorkload } from './engine.ts';
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const usd = (n: number) => (n > 0 && n < 0.01 ? '<$0.01' : currency.format(n));
 const name = (id: string) => catalog.find((m) => m.id === id)!.name;
@@ -81,12 +81,7 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
     meter.setAttribute('aria-label', label + ' contribution');
     add(row, 'strong', usd(value));
   }
-  add(
-    levers,
-    'p',
-    'Cache and batch savings apply after the model choice. Each saving counts once.',
-    'note',
-  );
+  add(levers, 'p', 'Cache and batch savings apply after the model choice. Each saving counts once.', 'note');
   const offer = add(overview, 'div', '', high ? 'offer featured' : 'offer');
   add(
     offer,
@@ -97,8 +92,7 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
         ? 'Talk to Meterline about committed capacity'
         : 'Optional committed capacity',
   );
-  if (low)
-    add(offer, 'p', 'Consider waiting for lower rates. You can request a price-drop alert below.');
+  if (low) add(offer, 'p', 'Consider waiting for lower rates. You can request a price-drop alert below.');
   if (r.beforeCommitment > r.optimized)
     add(
       offer,
@@ -125,9 +119,7 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
     add(title, 'h3', w.label);
     add(title, 'strong', usd(line.current - line.beforeCommitment) + ' saved per month', 'saving');
     const plan = line.allocations
-      .map(
-        (a) => (line.allocations.length > 1 ? Math.round(a.share * 100) + '% ' : '') + name(a.modelId),
-      )
+      .map((a) => (line.allocations.length > 1 ? Math.round(a.share * 100) + '% ' : '') + name(a.modelId))
       .join(' + ');
     add(
       block,
@@ -153,6 +145,16 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
           ' at list rates. Excluded from the total.',
         'note',
       );
+    const detail = add(block, 'details', '', 'calculation');
+    add(detail, 'summary', 'How we calculated this');
+    add(
+      detail,
+      'p',
+      'Monthly requests × (input tokens × input rate + output tokens × output rate) per million. Only the final display is rounded.',
+      'note',
+    );
+    const steps = add(detail, 'ol');
+    for (const step of explainCosts(w, line, catalog)) add(steps, 'li', step);
     if (!line.alternatives.length) return;
     const table = add(block, 'table');
     add(table, 'caption', 'Best qualifying models · before commitment');
@@ -182,7 +184,7 @@ export function render(report: HTMLElement, workloads: WorkloadLine[]) {
   add(
     share,
     'p',
-    'Creating a link or requesting email publishes models, token counts, volumes and savings to anyone with the link. Labels and contact details stay private.',
+    'Creating a link or requesting email publishes models, task category, assumptions, volumes, token counts and savings to anyone with the link. Labels and contact details stay private.',
     'note',
   );
   const create = add(share, 'button', 'Create public link');

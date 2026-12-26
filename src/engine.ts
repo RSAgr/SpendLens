@@ -117,12 +117,7 @@ export function optimizeLine(line: WorkloadLine, catalog: readonly Model[]): Lin
     savings, alternatives: options,
     qualityUnmet,
     routingPilot: pilot && {modelId:pilot.allocations[1]!.model.id, monthlySavings:keep.list-pilot.list},
-    reason: qualityUnmet ? 'No affordable option clears this quality floor. Showing the baseline only. Revisit the budget or quality requirement.'
-      : best.strategy === 'route'
-      ? 'Pilot 30% easy traffic on a small model; retain the current model for harder requests.'
-      : best.strategy === 'replace'
-        ? 'Estimated lowest eligible cost after caching and batch, subject to workload-specific evaluation.'
-        : 'No model change improves the estimated cost while meeting the selected constraints.',
+    reason: explainChoice(line, best, required, qualityUnmet),
   };
 }
 
@@ -134,4 +129,62 @@ export function optimizeWorkload(lines: readonly WorkloadLine[], catalog: readon
   const optimized = total('optimized');
   return { reports, current, optimized, beforeCommitment: total('beforeCommitment'),
     monthlySavings: current - optimized, annualSavings: (current - optimized) * 12 };
+}
+
+const grades = ['unsupported', 'basic', 'capable', 'frontier'];
+const evaluation = {
+  chat: 'review wrong answers and tone on difficult conversations',
+  classification: 'measure missed labels and invalid fields on a labelled sample',
+  summarisation: 'check for omissions and invented details in long examples',
+  rag: 'check that answers cite retrieved evidence and decline unsupported questions',
+  code: 'run the generated code against held-out tests',
+  agentic: 'check tool selection and recovery from failed calls',
+};
+
+function explainChoice(line: WorkloadLine, plan: ReturnType<typeof evaluate>, required: Tier, unmet: boolean) {
+  const selected = plan.allocations.at(-1)!.model;
+  const floor = grades[required] + ' tier for ' + line.task;
+  if (unmet) return `No model fits the token limits and reaches the ${floor} at or below current list spend, so we keep the baseline without credits.`;
+  if (plan.strategy === 'keep') return `${selected.name} meets the ${floor} and no qualifying plan costs less after cache and batch pricing.`;
+  const why = plan.strategy === 'route'
+    ? 'splitting off routine calls lowers the estimated bill while harder cases stay on the original model'
+    : 'it has the lowest estimated cost among qualifying plans';
+  return `${selected.name} meets the ${floor} and ${why}.`;
+}
+
+// Persist only derived text. Do not copy labels, user descriptions or contact information.
+export function explainCosts(line: WorkloadLine, report: LineReport, models: readonly Model[]) {
+  const model = (id: string) => models.find(m => m.id === id)!;
+  const money = (n: number) => n > 0 && n < 0.01 ? 'under $0.01' :
+    n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  function formula(id: string, share: number) {
+    const m = model(id);
+    const price = pricingFor(m, line.inputTokens);
+    const calls = line.requests * share;
+    const amount = monthlyPrice(line, price, calls);
+    return `${m.name} · ${calls.toLocaleString('en-US')} × (${line.inputTokens} × $${price.input} + ${line.outputTokens} × $${price.output}) ÷ 1,000,000 = ${money(amount)}`;
+  }
+  const steps = ['Current list cost · ' + formula(line.modelId, 1)];
+  if (report.qualityUnmet) return steps;
+  const s = report.savings;
+  const list = report.current - s.downgrade - s.routing;
+  if (report.strategy !== 'keep') {
+    for (const a of report.allocations) steps.push('Selected traffic · ' + formula(a.modelId, a.share));
+  }
+  steps.push(`Model choice · save ${money(s.downgrade + s.routing)} → ${money(list)}. A split competes with a full switch. Only one can count.`);
+  const pct = (fraction: number) => (100 * fraction).toLocaleString('en-US') + '%';
+  const prefix = pct(line.repeatedPrefixShare);
+  const wait = pct(line.batchableShare);
+  steps.push(`Cache · save ${money(s.cache)} → ${money(list - s.cache)}. ` + (s.cache > 0
+    ? `${prefix} repeated input. Assume up to ${pct(ASSUMPTIONS.cacheHitRate)} hits on eligible prefixes after block rounding, with at least one cold write per segment. Read, write and storage charges are included where applicable.`
+    : line.repeatedPrefixShare === 0 ? 'No repeated prefix entered.'
+    : `No net cache benefit for the ${prefix} prefix on eligible traffic at these rates and minimum lengths.`));
+  steps.push(`Batch · save ${money(s.batch)} → ${money(report.beforeCommitment)}. ` + (s.batch > 0
+    ? `${wait} of calls can wait up to 24 hours. Where discounts cannot combine, only real-time requests earn cache savings.`
+    : line.batchableShare === 0 ? 'All calls need real-time answers.'
+    : `No cheaper supported batch plan for the ${wait} that can wait.`));
+  steps.push(`Optional commitment · 20% off the remaining list-priced usage saves ${money(s.commitment)} → ${money(report.optimized)}. Hypothetical and excluded from the headline.`);
+  if (report.routingPilot) steps.push('The 30% easy share is a trial assumption that leaves most calls on the original model. Measure the actual mix and routing overhead before rollout.');
+  steps.push('Tiers are estimates. Before switching, ' + evaluation[line.task] + '.');
+  return steps;
 }

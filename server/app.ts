@@ -5,7 +5,7 @@ import { isIP } from 'node:net';
 import { allow, type Store } from './storage.ts';
 import sharp from 'sharp';
 import { catalog, checked } from '../src/catalog.ts';
-import { optimizeWorkload } from '../src/engine.ts';
+import { explainCosts, optimizeWorkload } from '../src/engine.ts';
 import { MAX_INTAKE_CHARACTERS, validateIntake } from '../src/intake.ts';
 import { extract } from './gemini.ts';
 
@@ -17,11 +17,13 @@ const assets = new Map(
     '/engine.js': 'text/javascript',
     '/domain.js': 'text/javascript',
     '/intake.js': 'text/javascript',
+    '/icon.svg': 'image/svg+xml',
     '/style.css': 'text/css',
     '/dashboard.js': 'text/javascript',
   }),
 );
-const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const usd = (n: number) =>
+  n > 0 && n < 0.01 ? 'under $0.01' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 const escapeHtml = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const modelName = (id: string) => catalog.find((m) => m.id === id)!.name;
@@ -43,6 +45,7 @@ function snapshot(body: unknown) {
     body,
     catalog.map((m) => m.id),
   ).map((row) => row.workload);
+  if (lines.some((w) => w.inputTokens > 64000 || w.outputTokens > 8192)) throw Error('Outside editor limits');
   const result = optimizeWorkload(lines, catalog);
   return {
     checked,
@@ -57,6 +60,8 @@ function snapshot(body: unknown) {
       recommendation: r.qualityUnmet
         ? 'Quality floor unmet'
         : r.allocations.map((a) => Math.round(a.share * 100) + '% ' + modelName(a.modelId)).join(' + '),
+      reason: r.reason,
+      steps: explainCosts(lines[i]!, r, catalog),
       cost: r.current,
       optimized: r.beforeCommitment,
     })),
@@ -67,7 +72,7 @@ function publicPage(s: Snapshot, url: string) {
   const title = escapeHtml(usd(s.savings) + ' estimated monthly savings | SpendLens');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-    <title>${title}</title><meta property="og:title" content="${title}"><meta property="og:type" content="website">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml"><title>${title}</title><meta property="og:title" content="${title}"><meta property="og:type" content="website">
     <meta property="og:description" content="Model costs, request volumes and estimated savings before commitment.">
     <meta property="og:url" content="${url}"><meta property="og:image" content="${url}.png">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}">
@@ -79,7 +84,9 @@ function publicPage(s: Snapshot, url: string) {
       .map(
         (r) => `<article><h2>${escapeHtml(r.model)} → ${escapeHtml(r.recommendation)}</h2>
       <p>${r.requests.toLocaleString('en-US')} requests/month · ${r.input} input and ${r.output} output tokens each</p>
-      <strong>${usd(r.cost)} → ${usd(r.optimized)} · Save ${usd(r.cost - r.optimized)}/mo</strong></article>`,
+      <strong>${usd(r.cost)} → ${usd(r.optimized)} · Save ${usd(r.cost - r.optimized)}/mo</strong>
+      ${r.reason ? '<p>' + escapeHtml(r.reason) + '</p>' : ''}
+      ${r.steps ? '<details class="calculation"><summary>How we calculated this</summary><ol>' + r.steps.map((step) => '<li>' + escapeHtml(step) + '</li>').join('') + '</ol></details>' : ''}</article>`,
       )
       .join('')}
     <p>Estimated at ${s.checked} rates. Test quality before switching. Figures exclude the hypothetical Meterline discount.</p>
