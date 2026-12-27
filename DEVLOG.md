@@ -11,6 +11,8 @@
 
 - 26 December · `54fba12` added PostgreSQL and contention tests. `ba5a7a0` exposed calculation order and fixed the initial layout shift. `fd69f08` tied launch channels to acquisition costs. Added five screenshots, a captioned local demo and a review draft of the retrospective.
 
+- 27 December · Checked the five development dates, public links, demo and CI. The deployed app initially returned HTTP 502, then served the health check, both sample reports and preview image successfully. Matched the pricing format to the brief, checked each model’s documented rates against the engine and linked the two filenames used for customer evidence. Recorded the overall time estimate and reviewed the AI disclosure and ratings.
+
 ## Six-feature audit · December 26
 
 | Brief item | Verified | Still open |
@@ -26,7 +28,7 @@
 
 The [official brief](https://drive.google.com/file/d/17nMbCg5CH6WkvhUgVG8o-EIyGIiaJ2YZ/view) calls for three genuine 10–15 minute conversations with people paying for LLM APIs, names or initials, and at least three direct quotes per interview. [Customer notes](CUSTOMER_CONVERSATIONS.md) contain three role-only summaries at the participants’ request. The source wording is approximate, so the notes use paraphrases. Duration and exact quotes remain unconfirmed. Respect the request for privacy even if this leaves a gap against the brief.
 
-SpendLens is [live on Render](https://spendlens-05ia.onrender.com/) using a Node web service and PostgreSQL 18 in Singapore. Review the candidate's personal ratings and AI disclosure and verify daily hours. Check the latest main workflow, public repository access, hosted demo, README links, server-only credentials, mobile scores, live email and intake. Submit one form only after the candidate approves. The candidate approved public GitHub publication and hosting. Deployment verification and submission are separate steps.
+SpendLens is [live on Render](https://spendlens-05ia.onrender.com/) using Node.js and PostgreSQL 18 in Singapore. The [retrospective](RETRO.md) covers architecture decisions, AI assistance and self-assessment. The [daily log](BUILD_LOG.md) distinguishes the overall personal estimate from individual assisted sessions.
 
 ## Verification
 

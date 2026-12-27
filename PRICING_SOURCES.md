@@ -1,68 +1,93 @@
 # Text pricing · checked 2026-12-25
 
-USD per million tokens. Batch columns show input / output. A dash means no discount credited. Write includes normal input on misses. Standard text only, within the current editor limits.
+Rates are USD per million tokens for standard text within the editor limits. Cache writes include the input charge on a miss. Each model lists only discounts SpendLens credits. See the boundaries below for excluded discounts.
 
 ## OpenAI
 
-[Pricing](https://developers.openai.com/api/docs/pricing) · [Caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Batch](https://developers.openai.com/api/docs/pricing) · checked 2026-12-25
-
-| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
-|---|---:|---:|---:|---:|---:|---|---|
-| GPT-6.3 Astra | 8 | 40 | 10 | 0.4 | 1024 | 4 / 20 | [rates](https://developers.openai.com/api/docs/pricing) |
-| GPT-6.2 Sol | 2 | 10 | 2.5 | 0.1 | 1024 | 1 / 5 | [rates](https://developers.openai.com/api/docs/pricing) |
-| GPT-6.1 Terra | 1 | 5 | 1.25 | 0.05 | 1024 | 0.5 / 2.5 | [rates](https://developers.openai.com/api/docs/pricing) |
-| GPT-6 Luna | 0.1 | 0.5 | 0.125 | 0.01 | 1024 | 0.05 / 0.25 | [rates](https://developers.openai.com/api/docs/pricing) |
+- GPT-6.3 Astra: input $8 / output $40 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
+  - Prompt caching: write $10 / read $0.4 per 1M tokens — <https://developers.openai.com/api/docs/guides/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 1024 tokens.
+  - Batch: input $4 / output $20 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
+- GPT-6.2 Sol: input $2 / output $10 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
+  - Prompt caching: write $2.5 / read $0.1 per 1M tokens — <https://developers.openai.com/api/docs/guides/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 1024 tokens.
+  - Batch: input $1 / output $5 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
+- GPT-6.1 Terra: input $1 / output $5 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
+  - Prompt caching: write $1.25 / read $0.05 per 1M tokens — <https://developers.openai.com/api/docs/guides/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 1024 tokens.
+  - Batch: input $0.5 / output $2.5 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
+- GPT-6 Luna: input $0.1 / output $0.5 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
+  - Prompt caching: write $0.125 / read $0.01 per 1M tokens — <https://developers.openai.com/api/docs/guides/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 1024 tokens.
+  - Batch: input $0.05 / output $0.25 per 1M tokens — <https://developers.openai.com/api/docs/pricing> — checked 2026-12-25
 
 ## Anthropic
 
-[Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Batch](https://platform.claude.com/docs/en/about-claude/pricing) · checked 2026-12-25
-
-| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
-|---|---:|---:|---:|---:|---:|---|---|
-| Claude Fable 5.2 | 8 | 40 | 10 | 0.2 | 512 | 4 / 20 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Claude Opus 5.6 | 4 | 20 | 5 | 0.2 | 512 | 2 / 10 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Claude Sonnet 5.6 | 2 | 10 | 2.5 | 0.1 | 512 | 1 / 5 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Claude Haiku 5.5 | 0.1 | 0.5 | 0.125 | 0.01 | 512 | 0.05 / 0.25 | [rates](https://platform.claude.com/docs/en/about-claude/pricing) |
+- Claude Fable 5.2: input $8 / output $40 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
+  - Prompt caching: write $10 / read $0.2 per 1M tokens — <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 512 tokens.
+  - Batch: input $4 / output $20 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
+- Claude Opus 5.6: input $4 / output $20 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
+  - Prompt caching: write $5 / read $0.2 per 1M tokens — <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 512 tokens.
+  - Batch: input $2 / output $10 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
+- Claude Sonnet 5.6: input $2 / output $10 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
+  - Prompt caching: write $2.5 / read $0.1 per 1M tokens — <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 512 tokens.
+  - Batch: input $1 / output $5 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
+- Claude Haiku 5.5: input $0.1 / output $0.5 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
+  - Prompt caching: write $0.125 / read $0.01 per 1M tokens — <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 512 tokens.
+  - Batch: input $0.05 / output $0.25 per 1M tokens — <https://platform.claude.com/docs/en/about-claude/pricing> — checked 2026-12-25
 
 ## Google
 
-[Pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Caching](https://ai.google.dev/gemini-api/docs/caching) · [Batch](https://ai.google.dev/gemini-api/docs/pricing) · checked 2026-12-25
-
-| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
-|---|---:|---:|---:|---:|---:|---|---|
-| Gemini Carbon | 4 | 20 | 4 | 0.2 | 4096 | 2 / 10 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
-| Gemini Neon | 3 | 15 | 3 | 0.15 | 4096 | 1.5 / 7.5 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
-| Gemini Hydrogen | 1.5 | 7.5 | 1.5 | 0.075 | 4096 | 0.75 / 3.75 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
-| Gemini 3.5 Flash-Lite | 0.3 | 2.5 | - | - | - | 0.15 / 1.25 | [rates](https://ai.google.dev/gemini-api/docs/pricing) |
+- Gemini Carbon: input $4 / output $20 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
+  - Prompt caching: write $4 / read $0.2 per 1M tokens — <https://ai.google.dev/gemini-api/docs/caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 4096 tokens.
+  - Batch: input $2 / output $10 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
+- Gemini Neon: input $3 / output $15 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
+  - Prompt caching: write $3 / read $0.15 per 1M tokens — <https://ai.google.dev/gemini-api/docs/caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 4096 tokens.
+  - Batch: input $1.5 / output $7.5 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
+- Gemini Hydrogen: input $1.5 / output $7.5 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
+  - Prompt caching: write $1.5 / read $0.075 per 1M tokens — <https://ai.google.dev/gemini-api/docs/caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 4096 tokens.
+  - Batch: input $0.75 / output $3.75 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
+- Gemini 3.5 Flash-Lite: input $0.3 / output $2.5 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
+  - Batch: input $0.15 / output $1.25 per 1M tokens — <https://ai.google.dev/gemini-api/docs/pricing> — checked 2026-12-25
 
 ## Mistral
 
-[Pricing](https://docs.mistral.ai/models) · [Caching](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) · [Batch](https://docs.mistral.ai/inference/batch-processing) · checked 2026-12-25
-
-| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
-|---|---:|---:|---:|---:|---:|---|---|
-| Mistral Large 4 | 0.7 | 2.1 | 0.7 | 0.07 | 64 | 0.35 / 1.05 | [rates](https://docs.mistral.ai/models/mistral-large-4-0) |
-| Mistral Small 4 | 0.15 | 0.6 | - | - | - | 0.075 / 0.3 | [rates](https://docs.mistral.ai/models/mistral-small-4-0-26-03) |
-| Ministral 3 · 3B | 0.1 | 0.1 | - | - | - | 0.05 / 0.05 | [rates](https://docs.mistral.ai/models/ministral-3-3b-25-12) |
+- Mistral Large 4: input $0.7 / output $2.1 per 1M tokens — <https://docs.mistral.ai/models/mistral-large-4-0> — checked 2026-12-25
+  - Prompt caching: write $0.7 / read $0.07 per 1M tokens — <https://docs.mistral.ai/inference/conversations/advanced/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 64 tokens.
+  - Batch: input $0.35 / output $1.05 per 1M tokens — <https://docs.mistral.ai/inference/batch-processing> — checked 2026-12-25
+- Mistral Small 4: input $0.15 / output $0.6 per 1M tokens — <https://docs.mistral.ai/models/mistral-small-4-0-26-03> — checked 2026-12-25
+  - Batch: input $0.075 / output $0.3 per 1M tokens — <https://docs.mistral.ai/inference/batch-processing> — checked 2026-12-25
+- Ministral 3 · 3B: input $0.1 / output $0.1 per 1M tokens — <https://docs.mistral.ai/models/ministral-3-3b-25-12> — checked 2026-12-25
+  - Batch: input $0.05 / output $0.05 per 1M tokens — <https://docs.mistral.ai/inference/batch-processing> — checked 2026-12-25
 
 ## DeepSeek · peak
 
-[Pricing](https://api-docs.deepseek.com/quick_start/pricing/) · [Caching](https://api-docs.deepseek.com/guides/kv_cache/) · [Batch](https://api-docs.deepseek.com/quick_start/pricing/) · checked 2026-12-25
-
-| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
-|---|---:|---:|---:|---:|---:|---|---|
-| DeepSeek V4 Pro | 1.32 | 3.96 | 1.32 | 0.044 | 64 | - | [rates](https://api-docs.deepseek.com/quick_start/pricing/) |
-| DeepSeek V4.1 Flash | 0.3 | 1.2 | 0.3 | 0.006 | 64 | - | [rates](https://api-docs.deepseek.com/quick_start/pricing/) |
+- DeepSeek V4 Pro: input $1.32 / output $3.96 per 1M tokens — <https://api-docs.deepseek.com/quick_start/pricing/> — checked 2026-12-25
+  - Prompt caching: write $1.32 / read $0.044 per 1M tokens — <https://api-docs.deepseek.com/guides/kv_cache/> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 64 tokens.
+- DeepSeek V4.1 Flash: input $0.3 / output $1.2 per 1M tokens — <https://api-docs.deepseek.com/quick_start/pricing/> — checked 2026-12-25
+  - Prompt caching: write $0.3 / read $0.006 per 1M tokens — <https://api-docs.deepseek.com/guides/kv_cache/> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 64 tokens.
 
 ## Groq
 
-[Pricing](https://console.groq.com/docs/models) · [Caching](https://console.groq.com/docs/prompt-caching) · [Batch](https://console.groq.com/docs/batch) · checked 2026-12-25
-
-| Model | Input | Output | Write | Read | Min prefix | Batch | Source |
-|---|---:|---:|---:|---:|---:|---|---|
-| GPT OSS 120B | 0.33 | 0.71 | 0.33 | 0.165 | 1024 | 0.165 / 0.355 | [rates](https://console.groq.com/docs/models) |
-| Qwen3.8 27B · preview | 0.8 | 4 | - | - | - | - | [rates](https://console.groq.com/docs/models) |
-| GPT OSS 20B | 0.17 | 0.36 | 0.17 | 0.085 | 1024 | 0.085 / 0.18 | [rates](https://console.groq.com/docs/models) |
+- GPT OSS 120B: input $0.33 / output $0.71 per 1M tokens — <https://console.groq.com/docs/models> — checked 2026-12-25
+  - Prompt caching: write $0.33 / read $0.165 per 1M tokens — <https://console.groq.com/docs/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 1024 tokens.
+  - Batch: input $0.165 / output $0.355 per 1M tokens — <https://console.groq.com/docs/batch> — checked 2026-12-25
+- Qwen3.8 27B · preview: input $0.8 / output $4 per 1M tokens — <https://console.groq.com/docs/models> — checked 2026-12-25
+- GPT OSS 20B: input $0.17 / output $0.36 per 1M tokens — <https://console.groq.com/docs/models> — checked 2026-12-25
+  - Prompt caching: write $0.17 / read $0.085 per 1M tokens — <https://console.groq.com/docs/prompt-caching> — checked 2026-12-25
+  - Minimum prefix used in the estimate: 1024 tokens.
+  - Batch: input $0.085 / output $0.18 per 1M tokens — <https://console.groq.com/docs/batch> — checked 2026-12-25
 
 ## Boundaries
 

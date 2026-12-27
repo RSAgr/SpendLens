@@ -9,7 +9,7 @@ import {readFileSync} from 'node:fs';
 test('catalog covers six providers with unique IDs, documented pricing and task ratings',()=>{
   assert.equal(new Set(catalog.map(m=>m.id)).size,catalog.length);
   assert.equal(Object.keys(providers).length,6);
-  const pricing=readFileSync('PRICING_SOURCES.md','utf8');
+  const pricing=readFileSync('PRICING_SOURCES.md','utf8').replaceAll('\r', '');
   const tiers=readFileSync('MODEL_TIERS.md','utf8');
   assert.ok(pricing.includes('checked '+checked));
   for(const p of Object.keys(providers)) {
@@ -17,9 +17,29 @@ test('catalog covers six providers with unique IDs, documented pricing and task 
     assert.ok(rows.length>=(p==='deepseek'?2:3));
     for(const m of rows){
       const {input, output, cache, batch} = m.standard;
-      const columns = [m.name, input, output, cache?.write ?? '-', cache?.read ?? '-',
-        cache?.minPrefixTokens ?? '-', batch ? batch.input+' / '+batch.output : '-'];
-      assert.ok(pricing.includes('| '+columns.join(' | ')+' |'), m.name);
+      const section = pricing.split('## ' + providers[m.provider] + '\n')[1]?.split('\n## ')[0];
+      assert.ok(section, m.provider);
+      const entry = section.split('\n- ').filter(row => row.startsWith(m.name + ': '));
+      assert.equal(entry.length, 1, m.name);
+      const expected = [m.name + ': input $' + input + ' / output $' + output + ' per 1M tokens'];
+      if (cache) {
+        expected.push('  - Prompt caching: write $' + cache.write + ' / read $' + cache.read + ' per 1M tokens');
+        expected.push('  - Minimum prefix used in the estimate: ' + cache.minPrefixTokens + ' tokens.');
+      }
+      if (batch) expected.push('  - Batch: input $' + batch.input + ' / output $' + batch.output + ' per 1M tokens');
+      assert.ok(entry[0], m.name);
+      const lines = entry[0].trimEnd().split('\n');
+      assert.equal(lines.length, expected.length, m.name);
+      for (const [index, label] of expected.entries()) {
+        const line = lines[index];
+        assert.ok(line, m.name);
+        const [price, url, date] = line.split(' — ');
+        assert.equal(price, label, m.name);
+        if (label.includes('per 1M tokens')) {
+          assert.match(url ?? '', /^<https:\/\/[^\s<>]+>$/, m.name);
+          assert.equal(date, 'checked ' + checked, m.name);
+        }
+      }
       if (batch?.stackWithCache) assert.equal(batch.input / input, batch.output / output);
       assert.ok(tiers.includes('| '+m.name+' | '+TASKS.map(t=>m.tiers[t]).join(' | ')+' |'));
     }

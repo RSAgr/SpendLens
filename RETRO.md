@@ -1,7 +1,5 @@
 # Retrospective
 
-Draft for Rishi’s review. This account draws on the commits, test fixtures and assisted development sessions. Personal judgments and ratings below are proposals for the candidate to confirm before submission.
-
 ## 1. Hardest bug and how it was found
 
 The easiest way to overstate cache savings was to make the request count very small. Consider two requests with the same long prefix. One can wait for batch processing. On a provider where cache and batch cannot stack, there is now just one request left on the real-time path. Where would its cache hit come from?
@@ -16,7 +14,7 @@ The December 24 implementation stored reports and counters in SQLite. A single h
 
 Both processes could enforce a ten-call daily limit perfectly against their own files and collectively admit twenty calls. The same split would make a shared report appear to disappear if a later request reached another machine. A cap tied to one API key needs a common point of coordination.
 
-After the storage review, the project moved to PostgreSQL while retaining the small offline path for local use. That introduced asynchronous queries, a connection pool and a database service in CI. The test that justified the cost opened two independent pools, raced eighty reservations and checked that the eleventh success never appeared, even after reconnecting. A configured database failure now stops processing. Silently starting a new local database would recreate the original risk.
+I approved PostgreSQL for the hosted app and kept SQLite for local development. That introduced asynchronous queries, a connection pool and a database service in CI. The test that justified the cost opened two independent pools, raced eighty reservations and checked that the eleventh success never appeared, even after reconnecting. A configured database failure now stops processing. Silently starting a new local database would recreate the original risk.
 
 ## 3. Intake prompt evolution
 
@@ -28,16 +26,16 @@ The new test inspects the message sent to the simulated provider and verifies bo
 
 ## 4. AI tools and verification
 
-ChatGPT and Codex helped recover the previous work, organise implementation choices, write TypeScript and tests, inspect local browser flows and draft these documents. The candidate selected Gemini, approved PostgreSQL and chose to retain Node after discussing a Python alternative. The assistant ran much of the implementation and verification. The daily log distinguishes elapsed assisted sessions from time personally spent by the candidate.
+I made the final architecture decisions after discussing the options with ChatGPT and Codex. I considered moving the backend to FastAPI, then kept Node.js so the browser and server could share one TypeScript cost engine and the same validation rules. I chose Gemini for turning descriptions into editable workloads and PostgreSQL for shared reports and usage limits. I wanted users to be able to trace every saving even when Gemini was unavailable.
 
-One concrete mistake came from converting the synchronous limit checks to asynchronous calls. A generated edit wrapped the call in an awaited expression and left three conditions missing a closing parenthesis. TypeScript identified all three sites before the migration was committed. After the syntax fix, tests exercised the actual PostgreSQL statements and the fallback. A successful type check could never prove that concurrent requests share one reservation counter.
+ChatGPT helped me compare trade-offs and plan the work. Codex wrote much of the application code and tests, recovered the earlier Git history, ran browser checks and helped deploy the app. I also used AI to draft documentation and automate repetitive checks.
 
-The same distinction matters for product claims. Model tiers require evidence from providers and eventually workload evaluations. A simulated email acceptance cannot establish inbox delivery. Suggestions about customer pain can inform interview questions, but only a participant can supply genuine quotes. The preliminary semantic caching comment remains outside the financial projection until there is enough evidence to estimate reuse and the cost of wrong answers.
+One generated edit left three missing closing parentheses when the rate limiter became asynchronous. TypeScript caught all three before the commit. The more important question was whether two server processes could both spend the same budget. The PostgreSQL test raced 80 attempts across two connection pools and admitted exactly ten. That result gave me a concrete reason to trust the limit beyond a successful build.
 
-## 5. Proposed self-assessment
+## 5. Self-assessment
 
-- **Discipline — 7/10.** The project preserved the original December 22 history, recorded the assessment day honestly and reached five work dates, although personal hours and completed interviews should have been tracked more consistently from the start.
-- **Code quality — 8/10.** Sharing the cost engine between the browser and server makes discrepancies easier to catch, while maintaining two storage paths and a large server request handler creates extra work for future changes.
-- **Design sense — 7/10.** The strong contrast between savings and costs, visible estimate labels and mobile layout help a reader find the key decision quickly, though genuine usability feedback is still missing from the design assessment.
-- **Problem-solving — 8/10.** Small counterexamples exposed incorrect cache attribution and a cross-pool test verified the spending cap under contention, and one live extraction worked, though testing the hosted proxy under realistic traffic remains open.
-- **Product thinking — 6/10.** Separating reversible savings from a capacity commitment and telling efficient teams to wait protects trust, while the three sets of responses highlight quality risks and leave willingness to buy committed capacity unproven.
+- **Discipline — 7/10.** I worked across five commit dates and kept the assessment day in the log, but I should have recorded my own hours after each session and arranged customer conversations earlier.
+- **Code quality — 8/10.** I like that the browser and server share the calculation rules and tests, though the server request handler still handles too many responsibilities in one place.
+- **Design sense — 7/10.** The savings summary and labels for inferred values make the report easier to scan on a phone, but I still need to watch someone use it without guidance.
+- **Problem-solving — 8/10.** The two-request cache example and the database contention test exposed assumptions that a typical demo would miss, though the hosted rate limiter still needs testing under realistic traffic.
+- **Product thinking — 6/10.** I kept the optional commitment discount separate and gave low-savings users a reason to wait, but I have limited evidence that a team would trust the recommendation enough to commit spend.

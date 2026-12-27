@@ -10,6 +10,8 @@ December 26 local result — 45 passed with PostgreSQL 18, including concurrent 
 
 ## tests/catalog.test.ts
 
+The catalog check matches each model to one entry under its provider in [the price list](PRICING_SOURCES.md). It checks the numeric rates, prefix threshold, HTTPS link format and check date offline. Checking the live provider pages is a separate review.
+
 Run `node --test tests/catalog.test.ts`.
 
 - catalog covers six providers with unique IDs, documented pricing and task ratings
