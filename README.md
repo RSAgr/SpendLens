@@ -6,7 +6,7 @@ SpendLens helps engineers who pay for LLM APIs see which workloads drive their b
 
 **[Open SpendLens](https://spendlens-05ia.onrender.com/)** · [Sample report](https://spendlens-05ia.onrender.com/r/884d5bc494191197d3f15f5547be2395) · [CI checks](https://github.com/RSAgr/SpendLens/actions/workflows/ci.yml)
 
-Manual comparison, public links and Gemini intake are live. The free server may take about a minute to wake up. Email delivery has been verified only for the Resend account owner. To share a report with another person, choose **Create public link** and copy the URL.
+Manual comparison, public links, Gemini intake and report emails are live. The free server may take about a minute to wake up. We verified delivery through Brevo to a separate Gmail inbox. You can also choose **Create public link** and copy the URL without entering an email address.
 
 The walkthrough replays a captured Gemini response and shows a reformatted copy of the delivered test email with the recipient omitted. [View the example from that run](https://spendlens-05ia.onrender.com/r/f39f5fd743790787d23510401215499c).
 

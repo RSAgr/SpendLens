@@ -41,3 +41,5 @@
 **Tomorrow:** Audit the final evidence, Git dates, URLs, checks and submission readiness on December 27. Obtain candidate approval before submitting.
 
 **Time estimate recorded December 27.** I estimate that I spent 14–15 hours on SpendLens in total. I took December 23 off for online assessments. I didn’t track personal hours by day. The timed sessions above capture parts of the assisted workflow and may overlap with my own time, so I haven’t added them to the estimate.
+
+**December 27 verification.** Configured a Brevo key restricted to transactional email on Render. Checked the live app, database health, sample report and preview. Sent one sample from the deployed app and verified the exact report link in a separate inbox. No recipient details or credentials are included here.

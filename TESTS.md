@@ -93,3 +93,7 @@ A subsequent live check verified database health, created a [synthetic report](h
 One synthetic workload was sent through the deployed intake endpoint. Gemini returned HTTP 200 through SpendLens, preserved the model, monthly requests, input and output counts, and converted the two percentages to 0.5 and 0.15. Only the quality requirement was marked inferred. The [resulting public report](https://spendlens-05ia.onrender.com/r/f39f5fd743790787d23510401215499c) shows $281.13 monthly savings before commitment and omits the private label.
 
 The deployed lead endpoint returned 201 for one owner-authorised email. The matching report link appeared in the recipient's Gmail inbox. The test used onboarding@resend.dev. Resend requires a verified domain to reach other recipients. The automated test suite still uses fixtures and sends no email.
+
+## Hosted email check · December 27
+
+With Brevo enabled on Render, one request to `POST /api/leads` returned HTTP 201 and `{"sent":true}`. A separate Google Workspace inbox received one message titled “Your SpendLens report” in Updates. The message contained the exact public report URL from December 26. The report and its PNG preview both returned HTTP 200. This verifies one delivery. The automated suite continues to use fixtures.
